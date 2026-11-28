@@ -37,6 +37,7 @@ npx skills add zhuangxin87-create/xingyunxin
 |---|---|
 | Codex | `~/.codex/skills/live-competitor-teardown/` |
 | Claude Code | `~/.claude/skills/live-competitor-teardown/` |
+| DeepSeek Harness | `~/.dsh/skills/<技能名>/`，或项目内的 `.dsh/skills/` |
 | WorkBuddy | `~/.workbuddy/skills/live-competitor-teardown/`，或在「技能」里导入 zip 包 |
 
 复制完后重启工具，或者打开一个新会话。

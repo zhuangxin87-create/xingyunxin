@@ -34,6 +34,7 @@ npx skills add zhuangxin87-create/xingyunxin
 |---|---|
 | Codex | `~/.codex/skills/siyu-moments-community/` |
 | Claude Code | `~/.claude/skills/siyu-moments-community/` |
+| DeepSeek Harness | `~/.dsh/skills/<技能名>/`，或项目内的 `.dsh/skills/` |
 | WorkBuddy | `~/.workbuddy/skills/siyu-moments-community/`，或在「技能」里导入 zip 包 |
 
 复制完后重启工具，或者打开一个新会话。
