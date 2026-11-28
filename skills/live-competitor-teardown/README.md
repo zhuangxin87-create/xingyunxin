@@ -18,7 +18,7 @@
 
 **方法一：一行命令（需要 Node.js）**
 ```bash
-npx skills add {GitHub用户名}/live-competitor-teardown
+npx skills add zhuangxin87-create/ai-xingyunxin-skills
 ```
 
 **方法二：手动复制**
