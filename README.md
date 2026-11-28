@@ -1,4 +1,4 @@
-# AI幸运鑫 Skills（ai-xingyunxin-skills）
+# AI幸运鑫 Skills（xingyunxin）
 
 专注AI工具实测和品牌AI商业应用。
 
@@ -16,7 +16,7 @@
 **方法一：一行命令（需要 Node.js）**
 
 ```bash
-npx skills add zhuangxin87-create/ai-xingyunxin-skills
+npx skills add zhuangxin87-create/xingyunxin
 ```
 
 **方法二：手动复制**
