@@ -1,4 +1,6 @@
-# 私域朋友圈 + 社群活动 Skill（siyu-moments-community）
+# 幸运鑫朋友圈与社群策划（siyu-moments-community）
+
+> 一周朋友圈和一场社群活动，排成能直接照着发的表。
 
 把「朋友圈今天发什么」「群活动怎么做」从凭感觉，变成有节奏、有配比、能复盘的固定动作。适合门店老板、品牌私域团队和个人经营者。
 
@@ -17,24 +19,21 @@
 - **15 个行业的打法**：餐饮、烘焙茶饮、美业、美妆、母婴、快消、鞋服、茶酒、滋补农特产、生鲜、珠宝、家居、知识付费、健身、宠物。每个行业写清内容配比、发布时间、最适合的活动、全年节奏、常见翻车点和行业红线。
 - **20 种社群活动**：每种都有完整 SOP、逐条话术、福利设计公式（福利成本 ÷ 客单价）和成功标准。
 - **朋友圈文案库**：五类内容各 20 个可改写的结构范例，加上 10 种第一行钩子写法。
+- **朋友圈调研数据**：300 个卖货账号最近 50 条朋友圈的统计（发圈条数、生活内容占比、图文和视频、文案类型、发布时间），用来对照什么是「大家都在做但客户最反感」的发法。
 - **复盘诊断表**：点赞率、发言率、接龙转化率、退群率等 17 个指标，每个都写了差、及格、好的范围，以及低于标准时先改什么。
 
 ## 安装
 
-**方法一：一行命令（需要 Node.js）**
-```bash
-npx skills add zhuangxin87-create/xingyunxin
-```
+优先在 WorkBuddy 开放平台或技能市场安装本技能，安装后即可在对话中调用。
 
-**方法二：手动复制**
+**本地导入（Claude / Codex / WorkBuddy 文件夹方式）**
 
-把整个仓库文件夹复制到你使用的工具的技能目录：
+把本技能文件夹复制到你使用的工具的技能目录（https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/siyu-moments-community）：
 
 | 工具 | 技能目录 |
 |---|---|
 | Codex | `~/.codex/skills/siyu-moments-community/` |
 | Claude Code | `~/.claude/skills/siyu-moments-community/` |
-| DeepSeek Harness | `~/.dsh/skills/<技能名>/`，或项目内的 `.dsh/skills/` |
 | WorkBuddy | `~/.workbuddy/skills/siyu-moments-community/`，或在「技能」里导入 zip 包 |
 
 复制完后重启工具，或者打开一个新会话。
@@ -70,8 +69,11 @@ npx skills add zhuangxin87-create/xingyunxin
 
 ## 作者
 
-**AI幸运鑫**：20 年品牌营销与私域操盘，专注 AI 工具实测和品牌商业落地。抖音、小红书、视频号搜「AI幸运鑫」。
+**幸运鑫**：20 年品牌营销与私域操盘，专注 AI 工具实测和品牌商业落地。抖音、小红书、视频号搜「AI幸运鑫」。
 
 ## License
 
 MIT
+
+## 作者
+幸运鑫。https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/siyu-moments-community
