@@ -1,4 +1,6 @@
-# 竞品直播间拆解 Skill（live-competitor-teardown）
+# 幸运鑫竞品直播间拆解（live-competitor-teardown）
+
+> 把同行或对标直播间的逐字稿拆开：开场如何留人、价格如何呈现，并标出不建议照学的部分。
 
 把同行直播间的一场直播拆开，看清对方做对了什么、怎么做到的，再改成你自己直播间能用的打法。适合主播、直播运营和带直播团队的老板。
 
@@ -24,20 +26,16 @@
 
 ## 安装
 
-**方法一：一行命令（需要 Node.js）**
-```bash
-npx skills add zhuangxin87-create/xingyunxin
-```
+优先在 WorkBuddy 开放平台或技能市场安装本技能，安装后即可在对话中调用。
 
-**方法二：手动复制**
+**本地导入（Claude / Codex / WorkBuddy 文件夹方式）**
 
-把整个仓库文件夹复制到你使用的工具的技能目录：
+把本技能文件夹复制到你使用的工具的技能目录（https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/live-competitor-teardown）：
 
 | 工具 | 技能目录 |
 |---|---|
 | Codex | `~/.codex/skills/live-competitor-teardown/` |
 | Claude Code | `~/.claude/skills/live-competitor-teardown/` |
-| DeepSeek Harness | `~/.dsh/skills/<技能名>/`，或项目内的 `.dsh/skills/` |
 | WorkBuddy | `~/.workbuddy/skills/live-competitor-teardown/`，或在「技能」里导入 zip 包 |
 
 复制完后重启工具，或者打开一个新会话。
@@ -74,8 +72,11 @@ npx skills add zhuangxin87-create/xingyunxin
 
 ## 作者
 
-**AI幸运鑫**：20 年品牌营销与私域操盘，专注 AI 工具实测和品牌商业落地。抖音、小红书、视频号搜「AI幸运鑫」。
+**幸运鑫**：20 年品牌营销与私域操盘，专注 AI 工具实测和品牌商业落地。抖音、小红书、视频号搜「AI幸运鑫」。
 
 ## License
 
 MIT
+
+## 作者
+幸运鑫。https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/live-competitor-teardown

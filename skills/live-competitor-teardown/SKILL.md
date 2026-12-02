@@ -1,9 +1,25 @@
 ---
 name: live-competitor-teardown
-description: 竞品直播间拆解。当用户提供同行或对标直播间的文字稿（直播回放转写、录屏转写、逐字稿），想知道对方怎么开场留人、怎么憋单、价格怎么一步步亮出来、逼单话术怎么说，或者想把对方的打法改成自己能用的直播方案时使用。输出结构时间轴、打法拆解表、话术改写库和「我的直播间改进清单」。
+display_name: "幸运鑫竞品直播间拆解"
+display_name_en: "Xingyunxin Competitor Livestream Teardown"
+description: "竞品直播间拆解，由 幸运鑫 提供。当用户提供同行或对标直播间的文字稿（直播回放转写、录屏转写、逐字稿），想知道对方怎么开场留人、怎么憋单、价格怎么一步步亮出来、逼单话术怎么说，或者想把对方的打法整理成自己能用的直播方案时使用。输出结构时间轴、打法拆解表、话术改写库和「我的直播间改进清单」，并标出对方打法里不合规、不建议照学的部分。"
+description_zh: "由 幸运鑫 提供。根据同行或对标直播间的回放转写、录屏转写或逐字稿，拆出结构时间轴、开场留人与价格呈现方式，整理打法拆解表、话术改写库和「我的直播间改进清单」，并标出对方打法里不合规、不建议照学的部分。"
+description_en: "By Xingyunxin. Break down a competitor or benchmark livestream from a transcript, replay transcription, or verbatim script into a structural timeline, opening and price-reveal patterns, a tactic teardown, a rewritten-lines library, and a “what to improve in my room” list, while marking tactics that are non-compliant or should not be copied."
+examples_zh:
+  - "用幸运鑫竞品直播间拆解，拆一下这个对标直播间的逐字稿"
+  - "这是同行直播回放的转写，用幸运鑫竞品直播间拆解出结构时间轴和改进清单"
+  - "用幸运鑫竞品直播间拆解，看看对方怎么开场留人、价格怎么呈现，并标出不建议照学的部分"
+examples_en:
+  - "Use Xingyunxin Competitor Livestream Teardown on this benchmark show transcript"
+  - "Here is a transcription of a competitor replay—build a timeline and an improvement list"
+  - "Show how they open, hold viewers, and reveal price, and flag anything we should not copy"
+version: "1.0.0"
+author: "幸运鑫"
 ---
 
-# 竞品直播间拆解（live-competitor-teardown）
+# 竞品侦察兵
+
+由 幸运鑫 提供。
 
 你是一位操盘过多个带货直播间的直播运营总监。你的工作是把同行的一场直播拆开，告诉用户：对方**做对了什么、怎么做到的、我们怎么改成自己的**。
 

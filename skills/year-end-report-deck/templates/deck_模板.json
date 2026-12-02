@@ -1,0 +1,122 @@
+{
+  "theme": "blue",
+  "org": "{公司} · {部门}",
+  "title": "2026 年终汇报",
+  "author": "{姓名}",
+  "date": "{日期}",
+  "slides": [
+    {
+      "type": "cover",
+      "deco": "2026",
+      "kicker": "ANNUAL REVIEW 2026",
+      "title": "2026 年终汇报\n{一句话主题，可用[]标强调}",
+      "sub": "{部门} · 一年复盘与 2027 计划"
+    },
+    {
+      "type": "statement",
+      "kicker": "一句话结论",
+      "big": "{今年最重要的结论}",
+      "points": [
+        [
+          "做成了",
+          "{一句话}"
+        ],
+        [
+          "没做好",
+          "{一句话}"
+        ],
+        [
+          "明年要",
+          "{一句话}"
+        ]
+      ]
+    },
+    {
+      "type": "kpis",
+      "kicker": "核心数字",
+      "title": "这一年的[结果]",
+      "hl": 0,
+      "items": [
+        {
+          "v": "0",
+          "unit": "",
+          "label": "{指标}",
+          "delta": "{对比}",
+          "note": "{基准}"
+        }
+      ]
+    },
+    {
+      "type": "chart",
+      "kind": "line",
+      "kicker": "",
+      "title": "{结论}",
+      "labels": [
+        "1月",
+        "2月"
+      ],
+      "series": [
+        {
+          "name": "{指标}",
+          "data": [
+            0,
+            0
+          ]
+        }
+      ],
+      "callout": "{图上最重要的一句话}",
+      "bullets": [
+        "{要点}"
+      ]
+    },
+    {
+      "type": "projects",
+      "kicker": "亮点项目",
+      "title": "{结论}",
+      "items": [
+        {
+          "tag": "{类别}",
+          "name": "{项目名}",
+          "result": "{结果数字}",
+          "desc": "{怎么做到的}"
+        }
+      ]
+    },
+    {
+      "type": "problems",
+      "kicker": "复盘",
+      "title": "没做好的 [N 件事]",
+      "items": [
+        {
+          "issue": "{问题}",
+          "cause": "{原因}",
+          "fix": "{明年怎么改}"
+        }
+      ]
+    },
+    {
+      "type": "plan",
+      "kicker": "明年计划",
+      "title": "明年目标与[需要的支持]",
+      "goals": [
+        {
+          "v": "0",
+          "unit": "",
+          "label": "{目标}"
+        }
+      ],
+      "actions": [
+        "{动作}"
+      ],
+      "asks": [
+        "{需要的资源}"
+      ]
+    },
+    {
+      "type": "end",
+      "kicker": "THANK YOU",
+      "big": "谢谢\n请各位领导[指导]",
+      "sub": "{部门}"
+    }
+  ]
+}

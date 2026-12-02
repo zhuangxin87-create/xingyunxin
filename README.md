@@ -1,4 +1,4 @@
-# AI幸运鑫 Skills（xingyunxin）
+# 幸运鑫 Skills（xingyunxin）
 
 专注AI工具实测和品牌AI商业应用。
 
@@ -6,10 +6,18 @@
 
 ## 技能列表
 
-| 技能 | 做什么 |
-|---|---|
-| [siyu-moments-community](skills/siyu-moments-community/) | 私域朋友圈 + 社群活动：一句话排好一周朋友圈（时间、类型、文案、配图、首评），把群活动拆成逐条发送表和私聊名单。含 15 个行业打法、五类文案库共 100 例、活动库与复盘诊断表 |
-| [live-competitor-teardown](skills/live-competitor-teardown/) | 竞品直播间拆解：把对标直播间的文字稿拆成结构时间轴、打法拆解表、话术改写库和改进清单，只学打法不抄原话。含 12 个品类打法、打法模式库、直播间评分表和字幕转文字稿工具 |
+| 技能 | 中文名 | 做什么 |
+|---|---|---|
+| [siyu-customer-tags](skills/siyu-customer-tags/) | 幸运鑫客户分层 | 把订单表变成客户分层：这周先联系谁、对谁说什么。含标签字典、10 个行业参考，以及把订单 CSV 算成八类分层、预计复购日和建议动作的脚本 |
+| [siyu-ops-sop](skills/siyu-ops-sop/) | 幸运鑫私域运营SOP | 从 0 搭私域，或把没章法的私域变成每天照着做的 SOP。覆盖诊断、引流加粉、人设承接、标签分层、每日执行、触达节奏、转化复购、团队考核和数据看板 |
+| [siyu-deal-closer](skills/siyu-deal-closer/) | 幸运鑫成交话术教练 | 客户说太贵、要考虑、已读不回时，按成交七个环节查出卡在哪一步、下一句怎么说。也可生成产品话术库，或给团队聊天记录打分 |
+| [siyu-repurchase](skills/siyu-repurchase/) | 幸运鑫复购管家 | 算清复购周期，排好未来 30 天该联系谁、什么时候、说什么。含品类复购节奏、触达日历脚本、二购方案和复购机制 |
+| [siyu-moments-community](skills/siyu-moments-community/) | 幸运鑫朋友圈与社群策划 | 私域朋友圈 + 社群活动：一句话排好一周朋友圈（时间、类型、文案、配图、首评），把群活动拆成逐条发送表和私聊名单。含 15 个行业打法、五类文案库共 100 例、活动库与复盘诊断表 |
+| [live-planner-script](skills/live-planner-script/) | 幸运鑫直播策划脚本 | 从起号定位到整场带货脚本，一场直播开播前的准备一次做完。含排品定价、时间轴脚本、场控执行表和合规话术 |
+| [live-compliance-check](skills/live-compliance-check/) | 幸运鑫直播话术合规审核 | 开播前逐句审话术：极限词、疾病功效、虚假原价、噱头营销、憋单、诱导互动、站外导流等问题，给出依据、风险等级和可替换说法 |
+| [live-weekly-review](skills/live-weekly-review/) | 幸运鑫直播周报复盘 | 把电商罗盘或巨量千川的场次数据变成能开会用的周报：对比上周、流量漏斗、保本 ROI、场次明细、下周先改什么 |
+| [live-competitor-teardown](skills/live-competitor-teardown/) | 幸运鑫竞品直播间拆解 | 竞品直播间拆解：把对标直播间的文字稿拆成结构时间轴、打法拆解表、话术改写库和改进清单，只学打法不抄原话。含 12 个品类打法、打法模式库、直播间评分表和字幕转文字稿工具 |
+| [year-end-report-deck](skills/year-end-report-deck/) | 幸运鑫年终汇报PPT | 把周报、数据表和项目文档整理成结论先行的年终汇报、述职或季度复盘，导出网页版 PPT、可编辑 pptx 和 PDF |
 
 ## 安装
 
@@ -39,7 +47,7 @@ npx skills add zhuangxin87-create/xingyunxin
 
 ## 作者
 
-**AI幸运鑫**：20 年品牌营销与门店运营，专注 AI 工具实测和品牌 AI 商业应用。公众号、视频号、小红书搜「AI幸运鑫」。
+**幸运鑫**：20 年品牌营销与门店运营，专注 AI 工具实测和品牌 AI 商业应用。公众号、视频号、小红书搜「AI幸运鑫」。
 
 ## License
 
