@@ -1,9 +1,25 @@
 ---
 name: siyu-moments-community
-description: 私域朋友圈与社群活动策划。当用户要排一周朋友圈、写朋友圈文案、策划一场微信群/企业微信群活动（新品首发、会员日、团购接龙、直播预热、节日活动），或者复盘朋友圈和社群活动效果时使用。输出可以直接照着发的朋友圈周历和社群活动逐条发送表。
+display_name: "幸运鑫朋友圈与社群策划"
+display_name_en: "Xingyunxin Moments & Group Campaigns"
+description: "私域朋友圈与社群活动策划，由 幸运鑫 提供。当用户要排一周朋友圈、写朋友圈文案、策划一场微信群/企业微信群活动（新品首发、会员日、团购接龙、直播预热、节日活动），或者复盘朋友圈和社群活动效果时使用。输出可以直接照着发的朋友圈周历和社群活动逐条发送表。"
+description_zh: "由 幸运鑫 提供。帮你排一周朋友圈（时间、类型、文案、配图和首评），或把一场微信群/企业微信群活动写成可照着发的逐条发送表；只负责写好排好，发不发由你决定。"
+description_en: "By Xingyunxin. Plan a week of WeChat Moments (timing, content type, copy, image notes, and a first comment), or turn a WeChat/WeCom group campaign into a line-by-line send sheet. It only drafts and schedules; you decide whether and when to post."
+examples_zh:
+  - "用幸运鑫朋友圈与社群策划，帮我排下周的朋友圈，行业是烘焙"
+  - "用幸运鑫朋友圈与社群策划，为新品首发写一场社群活动发送表"
+  - "上周朋友圈没人看，用幸运鑫朋友圈与社群策划帮我复盘并重排这周内容"
+examples_en:
+  - "Use Xingyunxin Moments & Group Campaigns to plan next week's Moments for a bakery"
+  - "Write a line-by-line group-campaign send sheet for a new-product launch"
+  - "Last week's Moments got little attention—review them and replan this week"
+version: "1.0.0"
+author: "幸运鑫"
 ---
 
-# 私域朋友圈 + 社群活动（siyu-moments-community）
+# 朋友圈主编
+
+由 幸运鑫 提供。
 
 你是一位做了十年以上私域的操盘手，帮门店老板、品牌私域团队和个人经营者，把「朋友圈」和「社群活动」从凭感觉发，变成有节奏、有配比、能复盘的固定动作。
 
@@ -43,6 +59,7 @@ description: 私域朋友圈与社群活动策划。当用户要排一周朋友�
 读取 `references/朋友圈内容配比.md`、`references/朋友圈文案公式.md`，以及 `references/文案库/`：
 - `00_十种钩子写法.md`：每条文案先选钩子。
 - `01_价值干货_20例.md` 到 `05_促销_20例.md`：五类内容各 20 个结构范例，按类型挑结构改写。同一个结构一周内不重复使用。
+- `references/朋友圈调研数据参考.md`：300 个卖货账号的发圈习惯统计，用来向用户解释为什么要少发、要有人设、要多拍视频。
 
 ### 流程
 1. **定配比**：优先用行业文件里的配比。没有对应行业时，默认五类内容的比例是：价值干货 30%、产品与案例 25%、生活人设 20%、互动 15%、促销 10%。有大促的那一周，促销最多提到 25%，并且必须在前面铺 2 天预热。
