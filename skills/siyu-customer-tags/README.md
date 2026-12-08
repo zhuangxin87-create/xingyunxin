@@ -1,4 +1,4 @@
-# 幸运鑫客户分层（siyu-customer-tags）
+# 幸运鑫客户管理（siyu-customer-tags）
 
 > 把订单表变成客户分层：这周先联系谁、对谁说什么，一眼清楚。
 
@@ -12,7 +12,7 @@
 ```bash
 python tools/rfm_tags.py examples/演示订单.csv out --today 2026-12-01
 ```
-在 WorkBuddy 对话里说：「用幸运鑫客户分层，帮我把这份订单表做成客户分层」。也可在 Claude、Codex 等兼容工具中同样调用。
+在 WorkBuddy 对话里说：「用幸运鑫客户管理，帮我把这份订单表做成客户分层」。也可在 Claude、Codex 等兼容工具中同样调用。
 
 ## 作者
 幸运鑫。https://github.com/zhuangxin87-create/xingyunxin/tree/main/skills/siyu-customer-tags

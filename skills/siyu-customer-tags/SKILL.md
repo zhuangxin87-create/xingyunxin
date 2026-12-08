@@ -1,14 +1,14 @@
 ---
 name: siyu-customer-tags
-display_name: "幸运鑫客户分层"
+display_name: "幸运鑫客户管理"
 display_name_en: "Xingyunxin Customer RFM Tags"
 description: "私域客户标签体系与 RFM 分层，由 幸运鑫 提供。当用户要给企业微信 / 个人号 / 会员客户设计标签体系、整理乱掉的标签、把订单表算成客户分层（重要价值、重要挽留、新客培育等），或者想知道「这周该先联系谁、对谁说什么」时使用。输出标签字典、打标签 SOP、每个客户的分层与预计复购日，以及按分层的触达动作。"
 description_zh: "由 幸运鑫 提供。帮你设计或整理企业微信、个人号或会员客户的标签体系，把订单表算成 RFM 八类分层（重要价值、重要挽留、新客培育等），并给出本周该先联系谁、对谁说什么。"
 description_en: "By Xingyunxin. Design or tidy customer tags for WeCom, personal WeChat, or membership lists; turn an order sheet into eight RFM segments (high-value, at-risk, new-customer nurture, and more); and list who to contact this week and what to say."
 examples_zh:
-  - "用幸运鑫客户分层，帮我把这份订单表做成客户分层"
-  - "用幸运鑫客户分层，帮我从零设计一套烘焙店的企微标签"
-  - "我们现有标签又乱又多，用幸运鑫客户分层帮我整理一下，并告诉我这周该先联系谁"
+  - "用幸运鑫客户管理，帮我把这份订单表做成客户分层"
+  - "用幸运鑫客户管理，帮我从零设计一套烘焙店的企微标签"
+  - "我们现有标签又乱又多，用幸运鑫客户管理帮我整理一下，并告诉我这周该先联系谁"
 examples_en:
   - "Use Xingyunxin Customer RFM Tags to turn this order spreadsheet into customer segments"
   - "Help me design WeCom tags from scratch for a bakery"
