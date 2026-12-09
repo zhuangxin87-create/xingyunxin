@@ -1,0 +1,10 @@
+{
+  "size": "h",
+  "fps": 30,
+  "scenes": [
+    {"motion": "press-title", "style": "ink-orange", "content": {"words": ["企业", "怎么", "落地", "Agent"]}, "dur": 2.6},
+    {"motion": "odometer", "style": "ink-orange", "content": {"value": 46000, "label": "私域会员（演示数据）"}, "dur": 3},
+    {"motion": "flow-nodes", "style": "ink-orange", "content": {"steps": ["找一件事", "写清流程", "人审核", "复制"]}, "dur": 3.6},
+    {"motion": "sticker-slap", "style": "ink-orange", "content": {"title": "评论区回复「动效」", "tags": ["116 个动态", "12 套风格", "一键复制"]}, "dur": 2.6}
+  ]
+}

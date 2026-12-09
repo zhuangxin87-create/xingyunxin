@@ -1,0 +1,164 @@
+<title>动效工作台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, an editing suite
+   IDEA a film editor's monitor bay: one big program monitor, a strip of looks, a bin of clips
+   PICTURE the live stage playing the chosen motion × look, scrubbable
+   COLOUR graphite ground, paper ink, the brand orange as the one accent
+   TYPE Noto Sans SC 900 display + Noto Sans SC text, Oswald for numbers
+   LAYOUT laptop: monitor 2/3 left, inspector right; bin grid below. phone: monitor, controls, bin */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121212);--panel:light-dark(#ffffff,#1b1b1b);--ink:light-dark(#151515,#f1efea);--mute:light-dark(#6b6862,#9d9a94);--rule:light-dark(#e1ded8,#2a2a2a);--acc:#ff7a1a;--acc-ink:#140c05;--mon:#050505}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900}
+.lede{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.stats{display:flex;gap:22px}
+.stat b{display:block;font:700 34px/1 Oswald,sans-serif;color:var(--acc)}.stat span{font-size:13px;color:var(--mute)}
+.bay{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
+@media(min-width:960px){.bay{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}}
+.monitor{background:var(--mon);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.screen{position:relative;width:100%;overflow:hidden;border-radius:8px;background:#000}
+.screen.h{aspect-ratio:16/9}.screen.v{aspect-ratio:9/16;max-height:70svh;margin:0 auto;width:auto;height:70svh}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.transport{display:flex;align-items:center;gap:10px;color:#cfcac2;font-size:13px}
+.transport button{background:#222;color:#f1efea;border:1px solid #333;border-radius:8px;min-width:44px;height:36px;font:inherit;cursor:pointer}
+.transport button:hover{border-color:var(--acc)}
+#scrub{flex:1;accent-color:var(--acc);height:36px}
+.tc{font:500 14px Oswald,monospace;white-space:nowrap;font-variant-numeric:tabular-nums}
+.insp{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.insp h2{font-size:26px;margin:0;line-height:1.15}.insp .en{color:var(--mute);font-size:14px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.meta dt{color:var(--mute)}.meta dd{margin:0}
+.lab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.look{border:2px solid var(--rule);border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);font:inherit}
+.look i{display:block;height:34px}.look span{display:block;font-size:12px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look[aria-pressed=true]{border-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+textarea{width:100%;min-height:120px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.note{font-size:13px;color:var(--mute);min-height:1.4em}
+.binhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.binhead h2{margin:0;font-size:24px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.clip{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline}
+.clip:hover{border-color:var(--ink)}.clip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.clip b{font:700 22px/1 Oswald,sans-serif;color:var(--acc);grid-row:span 2}
+.clip strong{font-size:16px}.clip small{color:var(--mute);font-size:13px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.how div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.how b{font:700 28px Oswald,sans-serif;color:var(--acc)}.how p{margin:6px 0 0;font-size:15px}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){.stats{gap:14px}.stat b{font-size:26px}.screen.v{height:60svh}}
+@media(prefers-reduced-motion:reduce){.clip,.look{transition:none}}
+</style>
+
+<div class="band"><header class="wrap">
+  <div><h1>动效工作台</h1><p class="lede">动态只管形状和时间，风格只管配色、材质和字体。任意一个动态套任意一套风格，挑好以后复制配置发给 AI 就能出片。</p></div>
+  <div class="stats"><div class="stat"><b id="nMo">116</b><span>个动态</span></div><div class="stat"><b id="nSt">12</b><span>套风格</span></div><div class="stat"><b id="nCo">1392</b><span>种组合</span></div></div>
+</header>
+<div class="wrap bay">
+  <div class="monitor">
+    <div class="screen h" id="screen"><div id="stage"></div></div>
+    <div class="transport">
+      <button id="play" aria-label="播放或暂停">❚❚</button><button id="again" aria-label="从头播放">↺</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="时间轴"><span class="tc" id="tc">0.0 / 4.0s</span>
+    </div>
+  </div>
+  <aside class="insp">
+    <div><h2 id="moName">关键词强调</h2><div class="en" id="moEn">Keyword Pop</div></div>
+    <dl class="meta"><dt>分组</dt><dd id="moGroup"></dd><dt>什么时候用</dt><dd id="moUse"></dd><dt>音效</dt><dd id="moSfx"></dd><dt>时长</dt><dd id="moDur"></dd></dl>
+    <div><div class="lab">风格库</div><div class="looks" id="looks"></div><div class="note" id="stDesc"></div></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><div class="seg" id="ori"><button data-o="h" aria-pressed="true">横版 16:9</button><button data-o="v" aria-pressed="false">竖版 9:16</button></div></div>
+    <div><div class="lab">内容（改完点「应用」）</div><textarea id="slots" spellcheck="false" aria-label="内容 JSON"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="apply">应用</button><button class="btn" id="reset">恢复默认</button></div></div>
+    <div><div class="lab">复制给 AI</div><div class="row"><button class="btn p" id="cpAll">复制完整配置</button><button class="btn" id="cpMo">只复制动态</button><button class="btn" id="cpSt">只复制风格</button></div>
+      <div class="note" id="msg" aria-live="polite"></div></div>
+  </aside>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="binhead"><h2>动态库</h2><div class="filters" id="filters"></div></div>
+  <div class="bin" id="bin"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="how">
+    <div><b>1</b><p>在动态库里挑一个动态，先用「灰盒」看几何和节奏好不好看。</p></div>
+    <div><b>2</b><p>切换风格库，挑一套配色和材质，改上你的文字。</p></div>
+    <div><b>3</b><p>点「复制完整配置」，连同画面描述发给装了「动效工作台」Skill 的 AI，它按配置渲染成视频。</p></div>
+  </div>
+  <footer style="margin-top:18px">AI幸运鑫 · 动效工作台（motion-studio）· 预览素材：claude.com 官方视频、真实录屏、Pexels 照片；数据来自 npm 官方下载统计</footer>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/*ENGINE*/
+</script>
+<script>var MEDIA_BASE = "";</script>
+<script src="/*MEDIA*/"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const S = { motion: 'split-matrix', style: 'ink-orange', ori: 'h', content: null, group: '全部', playing: true };
+  const MO = Object.values(MS.MOTIONS).sort((a, b) => a.n - b.n), ST = Object.values(MS.STYLES);
+  try { const sv = JSON.parse(localStorage.getItem('ms-wb2') || '{}'); if (MS.MOTIONS[sv.motion]) S.motion = sv.motion; if (MS.STYLES[sv.style]) S.style = sv.style; if (sv.ori) S.ori = sv.ori; } catch (e) {}
+  $('#nMo').textContent = MO.length; $('#nSt').textContent = ST.length; $('#nCo').textContent = MO.length * ST.length;
+  const swatch = st => { const c = st.sw || ['#000', '#888', '#ccc']; return `linear-gradient(90deg,${c[0]} 0 50%,${c[1]} 50% 75%,${c[2]} 75%)`; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('#looks').innerHTML = ST.map(st => `<button class="look" data-s="${st.id}" aria-pressed="false"><i style="background:${esc(swatch(st))}"></i><span>${esc(st.name)}</span></button>`).join('');
+  const groups = ['全部', ...new Set(MO.map(m => m.group))];
+  $('#filters').innerHTML = groups.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === '全部'}">${esc(g)}</button>`).join('');
+  const drawBin = () => { $('#bin').innerHTML = MO.filter(m => S.group === '全部' || m.group === S.group).map(m => `<button class="clip" data-m="${m.id}" aria-pressed="${m.id === S.motion}"><b>${String(m.n).padStart(2, '0')}</b><strong>${esc(m.name)}</strong><small>${esc(m.use)}</small></button>`).join(''); };
+  let cur = null;
+  const fit = () => { const sc = $('#screen'), W = S.ori === 'h' ? 1920 : 1080; $('#stage').style.transform = `scale(${sc.clientWidth / W})`; };
+  const ro = new ResizeObserver(fit); ro.observe($('#screen'));
+  const load = () => {
+    const m = MS.MOTIONS[S.motion], st = MS.STYLES[S.style];
+    $('#screen').className = 'screen ' + S.ori;
+    const W = S.ori === 'h' ? 1920 : 1080, H = S.ori === 'h' ? 1080 : 1920;
+    if (cur) cur.tl.kill();
+    try { cur = MS.build($('#stage'), { motion: S.motion, style: S.style, content: S.content || {}, w: W, h: H, live: true }); $('#msg').textContent = ''; }
+    catch (e) { $('#msg').textContent = '内容格式有误：' + e.message; return; }
+    fit(); cur.tl.eventCallback('onUpdate', tick); cur.tl.eventCallback('onComplete', () => { if (S.playing) setTimeout(() => cur && S.playing && cur.tl.restart(), 600); });
+    if (S.playing) cur.tl.play(0); else cur.tl.seek(cur.dur * .7);
+    $('#moName').textContent = m.name; $('#moEn').textContent = m.en; $('#moGroup').textContent = m.group; $('#moUse').textContent = m.use; $('#moSfx').textContent = m.sfx || '—'; $('#moDur').textContent = cur.dur.toFixed(1) + ' 秒';
+    $('#stDesc').textContent = st.desc || '';
+    document.querySelectorAll('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+    document.querySelectorAll('.clip').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.motion));
+    document.querySelectorAll('#ori button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === S.ori));
+    if (!S.content) $('#slots').value = JSON.stringify(m.slots, null, 2);
+    $('#play').textContent = S.playing ? '❚❚' : '▶';
+    try { localStorage.setItem('ms-wb2', JSON.stringify({ motion: S.motion, style: S.style, ori: S.ori })); } catch (e) {}
+  };
+  const tick = () => { if (!cur) return; const t = cur.tl.time(); $('#scrub').value = Math.round(t / cur.dur * 1000); $('#tc').textContent = `${t.toFixed(1)} / ${cur.dur.toFixed(1)}s`; };
+  $('#bin').addEventListener('click', e => { const b = e.target.closest('.clip'); if (!b) return; S.motion = b.dataset.m; S.content = null; S.playing = true; load(); $('#screen').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#looks').addEventListener('click', e => { const b = e.target.closest('.look'); if (!b) return; S.style = b.dataset.s; load(); });
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.group = b.dataset.g; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawBin(); });
+  $('#ori').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ori = b.dataset.o; load(); });
+  $('#play').addEventListener('click', () => { S.playing = !S.playing; if (S.playing) { cur.tl.time() >= cur.dur - .05 ? cur.tl.restart() : cur.tl.play(); } else cur.tl.pause(); $('#play').textContent = S.playing ? '❚❚' : '▶'; });
+  $('#again').addEventListener('click', () => { S.playing = true; cur.tl.restart(); $('#play').textContent = '❚❚'; });
+  $('#scrub').addEventListener('input', e => { S.playing = false; cur.tl.pause(); cur.tl.seek(e.target.value / 1000 * cur.dur); $('#play').textContent = '▶'; tick(); });
+  $('#apply').addEventListener('click', () => { try { S.content = JSON.parse($('#slots').value); load(); $('#msg').textContent = '已应用'; } catch (e) { $('#msg').textContent = '内容不是合法的 JSON：' + e.message; } });
+  $('#reset').addEventListener('click', () => { S.content = null; load(); });
+  const cfgMo = () => ({ motion: S.motion, content: S.content || MS.MOTIONS[S.motion].slots });
+  const cfgSt = () => ({ style: S.style });
+  const copy = async (obj, what) => { const txt = JSON.stringify(obj, null, 2); try { await navigator.clipboard.writeText(txt); $('#msg').textContent = `已复制${what}，粘贴给 AI 即可。`; } catch (e) { $('#slots').value = txt; $('#slots').select(); $('#msg').textContent = '浏览器不允许直接复制，配置已放进上面的文本框并选中，手动复制即可。'; } };
+  $('#cpAll').addEventListener('click', () => copy(Object.assign({ size: S.ori }, cfgMo(), cfgSt(), { dur: +MS.MOTIONS[S.motion].dur }), '完整配置'));
+  $('#cpMo').addEventListener('click', () => copy(cfgMo(), '动态配置'));
+  $('#cpSt').addEventListener('click', () => copy(cfgSt(), '风格配置'));
+  drawBin(); load();
+}
+</script>
