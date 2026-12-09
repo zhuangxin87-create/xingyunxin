@@ -1,0 +1,9 @@
+{
+  "size": "v",
+  "fps": 30,
+  "scenes": [
+    {"motion": "press-title", "style": "doodle", "content": {"words": ["这个月", "谁卖", "最好"]}, "dur": 2.4},
+    {"motion": "rank-wheel", "style": "doodle", "content": {"title": "本月销量冠军（演示数据）", "items": [["红茶", 1860], ["白茶", 1420], ["绿茶", 980], ["花果茶", 760], ["茶具", 540], ["礼盒", 430]], "unit": "件"}, "dur": 5.5},
+    {"motion": "checklist", "style": "papercraft", "content": {"title": "下月重点", "items": ["红茶加量备货", "白茶做组合装", "绿茶清库存"]}, "dur": 4.5}
+  ]
+}

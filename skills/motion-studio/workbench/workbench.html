@@ -1,0 +1,1440 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><title>动效工作台</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700;900&family=Noto+Serif+SC:wght@700;900&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, an editing suite
+   IDEA a film editor's monitor bay: one big program monitor, a strip of looks, a bin of clips
+   PICTURE the live stage playing the chosen motion × look, scrubbable
+   COLOUR graphite ground, paper ink, the brand orange as the one accent
+   TYPE Noto Sans SC 900 display + Noto Sans SC text, Oswald for numbers
+   LAYOUT laptop: monitor 2/3 left, inspector right; bin grid below. phone: monitor, controls, bin */
+:root{color-scheme:light dark;--bg:light-dark(#f2f1ee,#121212);--panel:light-dark(#ffffff,#1b1b1b);--ink:light-dark(#151515,#f1efea);--mute:light-dark(#6b6862,#9d9a94);--rule:light-dark(#e1ded8,#2a2a2a);--acc:#ff7a1a;--acc-ink:#140c05;--mon:#050505}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1320px;margin:0 auto}
+header.wrap{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 24px}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:900}
+.lede{margin:8px 0 0;color:var(--mute);max-width:62ch}
+.stats{display:flex;gap:22px}
+.stat b{display:block;font:700 34px/1 Oswald,sans-serif;color:var(--acc)}.stat span{font-size:13px;color:var(--mute)}
+.bay{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
+@media(min-width:960px){.bay{grid-template-columns:minmax(0,1.9fr) minmax(300px,1fr)}}
+.monitor{background:var(--mon);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.screen{position:relative;width:100%;overflow:hidden;border-radius:8px;background:#000}
+.screen.h{aspect-ratio:16/9}.screen.v{aspect-ratio:9/16;max-height:70svh;margin:0 auto;width:auto;height:70svh}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+.transport{display:flex;align-items:center;gap:10px;color:#cfcac2;font-size:13px}
+.transport button{background:#222;color:#f1efea;border:1px solid #333;border-radius:8px;min-width:44px;height:36px;font:inherit;cursor:pointer}
+.transport button:hover{border-color:var(--acc)}
+#scrub{flex:1;accent-color:var(--acc);height:36px}
+.tc{font:500 14px Oswald,monospace;white-space:nowrap;font-variant-numeric:tabular-nums}
+.insp{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:16px}
+.insp h2{font-size:26px;margin:0;line-height:1.15}.insp .en{color:var(--mute);font-size:14px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.meta dt{color:var(--mute)}.meta dd{margin:0}
+.lab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.look{border:2px solid var(--rule);border-radius:10px;padding:0;background:none;cursor:pointer;overflow:hidden;text-align:left;color:var(--ink);font:inherit}
+.look i{display:block;height:34px}.look span{display:block;font-size:12px;padding:5px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.look[aria-pressed=true]{border-color:var(--acc)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:none;color:var(--ink);padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+textarea{width:100%;min-height:120px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--rule);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}
+.btn:hover{border-color:var(--ink)}.btn.p{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:700}
+.note{font-size:13px;color:var(--mute);min-height:1.4em}
+.binhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.binhead h2{margin:0;font-size:24px}
+.filters{display:flex;flex-wrap:wrap;gap:6px}
+.filters button{border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:36px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.bin{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,160px),1fr));gap:10px}
+.clip{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:12px 14px;cursor:pointer;text-align:left;color:var(--ink);font:inherit;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline}
+.clip:hover{border-color:var(--ink)}.clip[aria-pressed=true]{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.clip b{font:700 22px/1 Oswald,sans-serif;color:var(--acc);grid-row:span 2}
+.clip strong{font-size:16px}.clip small{color:var(--mute);font-size:13px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.how div{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:16px}
+.how b{font:700 28px Oswald,sans-serif;color:var(--acc)}.how p{margin:6px 0 0;font-size:15px}
+footer{color:var(--mute);font-size:13px}
+@media(max-width:600px){.stats{gap:14px}.stat b{font-size:26px}.screen.v{height:60svh}}
+@media(prefers-reduced-motion:reduce){.clip,.look{transition:none}}
+</style>
+
+<div class="band"><header class="wrap">
+  <div><h1>动效工作台</h1><p class="lede">动态只管形状和时间，风格只管配色、材质和字体。任意一个动态套任意一套风格，挑好以后复制配置发给 AI 就能出片。</p></div>
+  <div class="stats"><div class="stat"><b id="nMo">116</b><span>个动态</span></div><div class="stat"><b id="nSt">12</b><span>套风格</span></div><div class="stat"><b id="nCo">1392</b><span>种组合</span></div></div>
+</header>
+<div class="wrap bay">
+  <div class="monitor">
+    <div class="screen h" id="screen"><div id="stage"></div></div>
+    <div class="transport">
+      <button id="play" aria-label="播放或暂停">❚❚</button><button id="again" aria-label="从头播放">↺</button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="时间轴"><span class="tc" id="tc">0.0 / 4.0s</span>
+    </div>
+  </div>
+  <aside class="insp">
+    <div><h2 id="moName">关键词强调</h2><div class="en" id="moEn">Keyword Pop</div></div>
+    <dl class="meta"><dt>分组</dt><dd id="moGroup"></dd><dt>什么时候用</dt><dd id="moUse"></dd><dt>音效</dt><dd id="moSfx"></dd><dt>时长</dt><dd id="moDur"></dd></dl>
+    <div><div class="lab">风格库</div><div class="looks" id="looks"></div><div class="note" id="stDesc"></div></div>
+    <div class="row" style="align-items:center;justify-content:space-between"><div class="seg" id="ori"><button data-o="h" aria-pressed="true">横版 16:9</button><button data-o="v" aria-pressed="false">竖版 9:16</button></div></div>
+    <div><div class="lab">内容（改完点「应用」）</div><textarea id="slots" spellcheck="false" aria-label="内容 JSON"></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn" id="apply">应用</button><button class="btn" id="reset">恢复默认</button></div></div>
+    <div><div class="lab">复制给 AI</div><div class="row"><button class="btn p" id="cpAll">复制完整配置</button><button class="btn" id="cpMo">只复制动态</button><button class="btn" id="cpSt">只复制风格</button></div>
+      <div class="note" id="msg" aria-live="polite"></div></div>
+  </aside>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="binhead"><h2>动态库</h2><div class="filters" id="filters"></div></div>
+  <div class="bin" id="bin"></div>
+</div></div>
+
+<div class="band"><div class="wrap">
+  <div class="how">
+    <div><b>1</b><p>在动态库里挑一个动态，先用「灰盒」看几何和节奏好不好看。</p></div>
+    <div><b>2</b><p>切换风格库，挑一套配色和材质，改上你的文字。</p></div>
+    <div><b>3</b><p>点「复制完整配置」，连同画面描述发给装了「动效工作台」Skill 的 AI，它按配置渲染成视频。</p></div>
+  </div>
+  <footer style="margin-top:18px">AI幸运鑫 · 动效工作台（motion-studio）· 预览素材：claude.com 官方视频、真实录屏、Pexels 照片；数据来自 npm 官方下载统计</footer>
+</div></div>
+
+<script src="../engine/gsap.min.js"></script>
+<script>
+/* 动效工作台 · 运行时
+ * 动态（motions.js）只写几何和时间，用「角色」描述元素：card / chip / dot / line / title / label / num / ph / ring / glow
+ * 风格（styles.js）只写配色、材质、字体，用 CSS 变量给每个角色上色
+ * MS.build(stageEl, {motion, style, content, w, h}) → 返回 {tl, dur}
+ */
+(function (G) {
+  const MOTIONS = {}, STYLES = {};
+  const MS = G.MS = { MOTIONS, STYLES };
+  MS.def = (id, meta, build) => { MOTIONS[id] = Object.assign({ id, dur: 4, slots: {} }, meta, { build }); };
+  MS.style = (id, tok) => { STYLES[id] = Object.assign({ id }, tok); };
+
+  // ---------- 风格 → CSS
+  const ROLE_CSS = `
+.ms-stage{position:relative;overflow:hidden;background:var(--bg);font-family:var(--font-body);color:var(--fg)}
+.ms-stage *{box-sizing:border-box}
+.ms-bgfx{position:absolute;inset:0;pointer-events:none;background:var(--bgfx);z-index:0}
+.ms-grain{position:absolute;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.55'/></svg>")}
+.ms-vig{position:absolute;inset:0;pointer-events:none;z-index:49;background:radial-gradient(ellipse at center,transparent 55%,var(--vig) 100%)}
+.ms-el{position:absolute;left:0;top:0}
+.m-card{background:var(--card);border:var(--card-bd);border-radius:var(--rad);box-shadow:var(--card-sh);backdrop-filter:var(--card-blur);-webkit-backdrop-filter:var(--card-blur);overflow:hidden}
+.m-card.hi{background:var(--hi-card);border:var(--hi-bd)}
+.m-card .ln{position:absolute;left:12%;height:7%;border-radius:99px;background:var(--bar)}
+.m-chip{background:var(--chip);color:var(--chip-fg);border-radius:999px;display:flex;align-items:center;justify-content:center;font-weight:700;white-space:nowrap;border:var(--chip-bd)}
+.m-chip.hi{background:var(--accent);color:var(--on-accent);border-color:transparent}
+.m-dot{background:var(--dot);border-radius:50%}.m-dot.hi{background:var(--accent)}
+.m-ring{border:var(--ring-w) solid var(--line);border-radius:50%}.m-ring.hi{border-color:var(--accent)}
+.m-line{background:var(--line);border-radius:99px}.m-line.hi{background:var(--accent)}
+.m-glow{border-radius:50%;background:radial-gradient(circle,var(--glow) 0%,transparent 68%)}
+.m-ph{background:var(--ph);border-radius:var(--rad);overflow:hidden}
+.m-ph::after{content:"";position:absolute;inset:0;background:var(--ph-fx)}
+.m-title{font-family:var(--font-title);font-weight:var(--title-w);color:var(--fg);letter-spacing:var(--title-ls);line-height:1.1;white-space:nowrap;text-align:center}
+.m-label{font-family:var(--font-body);color:var(--fg2);white-space:nowrap;text-align:center}
+.m-num{font-family:var(--font-num);color:var(--hi-text);font-weight:800;line-height:1;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.m-hi{color:var(--hi-text)}
+.m-title,.m-label,.m-num{text-shadow:var(--tsh)}
+.m-title.oc,.m-label.oc,.m-num.oc{color:var(--card-fg);text-shadow:none}.m-label.oc{color:var(--card-fg2)}
+.m-card .m-title,.m-card .m-label,.m-card .m-num{text-shadow:none}
+.m-card.hi .m-title{color:var(--hi-fg)}
+.m-card .m-title,.m-card .m-num{color:var(--card-fg)}.m-card .m-label{color:var(--card-fg2)}.m-card .m-num.hi,.m-card .m-hi{color:var(--hi-text)}
+.m-mark{background:var(--mark);border-radius:6px}
+.ms-media{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0;pointer-events:none}
+.ms-media video,.ms-media img{width:100%;height:100%;object-fit:cover;display:block}
+.m-card>.ms-media+*{position:relative}
+
+.ms-gray .m-title,.ms-gray .m-label,.ms-gray .m-num{color:transparent!important;background:var(--bar);border-radius:10px}
+.ms-gray .m-chip{color:transparent!important}
+.ms-gray .m-hi{color:transparent!important}
+`;
+  function styleVars(s) {
+    const v = Object.assign({
+      bg: '#0b0b0c', bgfx: 'none', fg: '#f3efe9', fg2: '#a59d93', accent: '#ff7a1a', 'on-accent': '#140c05',
+      card: '#17130f', 'card-bd': '1.5px solid rgba(255,255,255,.08)', rad: '22px', 'card-sh': '0 30px 70px rgba(0,0,0,.45)', 'card-blur': 'none',
+      'hi-card': '#1f160e', 'hi-bd': '2px solid #ff7a1a', bar: 'rgba(255,255,255,.14)', chip: 'rgba(255,255,255,.08)', 'chip-fg': '#f3efe9', 'chip-bd': '1px solid rgba(255,255,255,.12)',
+      dot: 'rgba(255,255,255,.35)', line: 'rgba(255,255,255,.22)', 'ring-w': '3px', glow: 'rgba(255,122,26,.35)', ph: 'linear-gradient(135deg,#2a2420,#14110e)', 'ph-fx': 'none', mark: 'rgba(255,122,26,.35)',
+      'font-title': '"Noto Serif SC","Noto Serif CJK SC",serif', 'font-body': '"Noto Sans SC","Noto Sans CJK SC",sans-serif', 'font-num': '"Oswald","DIN Alternate","Noto Sans CJK SC",sans-serif',
+      'title-w': '900', 'title-ls': '0', grain: '0', vig: 'rgba(0,0,0,0)'
+    }, s.vars || {});
+    if (!v['card-fg']) v['card-fg'] = v.fg; if (!v['hi-fg']) v['hi-fg'] = v['card-fg']; if (!v.tsh) v.tsh = 'none'; if (!v['hi-text']) v['hi-text'] = v.accent; if (!v['card-fg2']) v['card-fg2'] = v.fg2;
+    return Object.entries(v).map(([k, x]) => `--${k}:${x}`).join(';');
+  }
+  let cssDone = false;
+  function ensureCSS() {
+    if (cssDone) return; cssDone = true;
+    const st = document.createElement('style'); st.textContent = ROLE_CSS; document.head.appendChild(st);
+  }
+
+  // ---------- 舞台工具
+  function Stage(root, W, H) {
+    const S = { root, W, H, cx: W / 2, cy: H / 2, V: H > W, u: Math.min(W, H) / 1080 };
+    S.el = (role, o = {}) => {
+      const d = document.createElement('div');
+      d.className = 'ms-el ' + (role ? 'm-' + role : '') + (o.cls ? ' ' + o.cls : '');
+      if (o.w != null) d.style.width = o.w + 'px';
+      if (o.h != null) d.style.height = o.h + 'px';
+      if (o.fs) d.style.fontSize = o.fs + 'px';
+      if (o.z != null) d.style.zIndex = o.z;
+      if (o.html != null) d.innerHTML = o.html; else if (o.text != null) d.textContent = o.text;
+      if (o.css) Object.assign(d.style, o.css);
+      if (role === 'card' && o.bars !== false && o.html == null && o.text == null) {
+        const n = o.bars || 3;
+        for (let i = 0; i < n; i++) { const b = document.createElement('i'); b.className = 'ln'; b.style.top = (22 + i * 18) + '%'; b.style.width = (i === 0 ? 55 : 72 - i * 14) + '%'; d.appendChild(b); }
+      }
+      (o.parent || root).appendChild(d);
+      gsap.set(d, Object.assign({ x: o.x != null ? o.x : S.cx, y: o.y != null ? o.y : S.cy, xPercent: -50, yPercent: -50, transformOrigin: o.origin || '50% 50%' }, o.set || {}));
+      return d;
+    };
+    S.title = (text, o = {}) => S.el('title', Object.assign({ text, fs: 96 * S.u }, o));
+    S.label = (text, o = {}) => S.el('label', Object.assign({ text, fs: 34 * S.u }, o));
+    S.num = (text, o = {}) => S.el('num', Object.assign({ text, fs: 200 * S.u }, o));
+    S.chip = (text, o = {}) => S.el('chip', Object.assign({ text, fs: 34 * S.u, h: 76 * S.u, css: { padding: `0 ${34 * S.u}px` } }, o));
+    S.row = (n, gap) => Array.from({ length: n }, (_, i) => S.cx + (i - (n - 1) / 2) * gap);
+    S.col = (n, gap) => Array.from({ length: n }, (_, i) => S.cy + (i - (n - 1) / 2) * gap);
+    S.grid = (n, cols, gx, gy, oy = 0) => { const rows = Math.ceil(n / cols); return Array.from({ length: n }, (_, i) => ({ x: S.cx + ((i % cols) - (cols - 1) / 2) * gx, y: S.cy + oy + (Math.floor(i / cols) - (rows - 1) / 2) * gy })); };
+    S.rand = (seed => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; })(7);
+    S.words = s => Array.from(s);
+    // 高亮副本：同位置叠一个强调色版本，用透明度切换（可任意拖动时间轴）
+    S.hiOf = el => { const h = el.cloneNode(true); h.classList.add('hi'); el.parentNode.appendChild(h);
+      gsap.set(h, { x: gsap.getProperty(el, 'x'), y: gsap.getProperty(el, 'y'), xPercent: gsap.getProperty(el, 'xPercent'), yPercent: gsap.getProperty(el, 'yPercent'), rotation: gsap.getProperty(el, 'rotation'), opacity: 0 }); return h; };
+    return S;
+  }
+
+
+  // ---------- 真实素材：占位的图片框（ph）和带内容条的卡片，自动换成素材库里的视频或图片
+  MS.MEDIA = []; MS.mediaBase = '';
+  MS.setMedia = (list, base) => { MS.MEDIA = list || []; if (base != null) MS.mediaBase = base; };
+  const mediaSrc = m => (/^(https?:|data:|blob:|file:|\/)/.test(m.src) ? m.src : MS.mediaBase + m.src);
+  const findMedia = k => typeof k === 'object' ? k : (MS.MEDIA.find(m => m.id === k) || { id: k, src: k, type: /\.(mp4|webm|mov)$/i.test(k) ? 'video' : 'image' });
+  function fillMedia(root, cfg, mo, S) {
+    const c = cfg.content || {}; if (c.media === false) return 0; let list = (c.media || []).map(findMedia);
+    const kinds = c.mediaKind ? [].concat(c.mediaKind) : null;
+    let pool = MS.MEDIA.filter(m => !kinds || kinds.includes(m.kind));
+    if (!list.length && !pool.length) return 0;
+    root.querySelectorAll('.mgray').forEach(e => e.remove());
+    const els = [...root.querySelectorAll('.m-ph, .m-card')].filter(e => e.classList.contains('m-ph') || [...e.children].some(x => x.classList.contains('ln') || x.classList.contains('mrow')));
+    if (!els.length) return 0;
+    // 整屏的大框优先放电影镜头，卡片优先放界面录屏
+    const big = e => (parseFloat(e.style.width) || 0) >= S.W * .7;
+    const byKind = k => pool.filter(m => m.kind === k);
+    let seed = (mo.n * 7 + (c.mediaSeed || 0)) % Math.max(1, pool.length), n = 0;
+    // 碎片很多（像素块、马赛克）时：整张画面切成碎片，每块只显示自己那一小块，不再一块一个视频
+    if (els.length > 16) {
+      const imgs = (list.length ? list : pool).filter(m => m.type === 'image'), m = imgs.length ? imgs[seed % imgs.length] : null;
+      if (!m) return 0;
+      els.forEach(e => { if (!e.classList.contains('m-ph')) return; [...e.children].forEach(x => { if (x.classList.contains('ln')) x.remove(); });
+        const w = parseFloat(e.style.width) || 0, h = parseFloat(e.style.height) || 0, x = (gsap.getProperty(e, 'x') || 0) - w / 2, y = (gsap.getProperty(e, 'y') || 0) - h / 2;
+        Object.assign(e.style, { backgroundImage: `url("${mediaSrc(m)}")`, backgroundSize: `${S.W}px ${S.H}px`, backgroundPosition: `${-x}px ${-y}px` }); n++; });
+      return n;
+    }
+    els.forEach((e, i) => {
+      let m;
+      if (list.length) m = list[i % list.length];
+      else { const pref = kinds ? pool : (big(e) ? byKind('film') : (i % 2 ? byKind('film') : byKind('ui'))); const src = pref.length ? pref : pool; m = src[(seed + i) % src.length]; }
+      [...e.children].forEach(x => { if (x.classList.contains('ln') || x.classList.contains('mrow')) x.remove(); });
+      const box = document.createElement('div'); box.className = 'ms-media';
+      if (m.type === 'video') { const v = document.createElement('video'); v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'auto'; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.src = mediaSrc(m); v.dataset.off = c.mediaOff != null ? c.mediaOff : ((seed + i) * 1.37) % 3; if (cfg.live) { v.autoplay = true; v.play && v.play().catch(() => {}); } box.appendChild(v); }
+      else { const im = document.createElement('img'); im.src = mediaSrc(m); im.decoding = 'sync'; box.appendChild(im); }
+      e.insertBefore(box, e.firstChild); n++;
+    });
+    return n;
+  }
+  // 逐帧渲染时把视频对到时间轴：返回 Promise，等所有视频 seek 完
+  MS.syncMedia = (root, t) => Promise.all([...root.querySelectorAll('.ms-media video')].map(v => new Promise(res => {
+    const go = () => { const d = v.duration || 6, tt = ((+v.dataset.off || 0) + Math.max(0, t)) % Math.max(.1, d - .05);
+      if (Math.abs(v.currentTime - tt) < .004) return res(); const done = () => { v.removeEventListener('seeked', done); clearTimeout(to); res(); }; const to = setTimeout(done, 1500); v.addEventListener('seeked', done); v.currentTime = tt; };
+    if (v.readyState >= 1) go(); else { const ok = () => { v.removeEventListener('loadedmetadata', ok); go(); }; v.addEventListener('loadedmetadata', ok); setTimeout(res, 4000); }
+  })));
+  MS.mediaReady = root => Promise.all([...root.querySelectorAll('.ms-media img')].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; })));
+
+  MS.build = function (root, cfg) {
+    ensureCSS();
+    const mo = MOTIONS[cfg.motion]; if (!mo) throw new Error('未知动态：' + cfg.motion);
+    const st = STYLES[cfg.style || 'gray'] || STYLES.gray;
+    const W = cfg.w || 1920, H = cfg.h || 1080;
+    root.innerHTML = '';
+    root.className = 'ms-stage' + (st.gray ? ' ms-gray' : '') + (cfg.cls ? ' ' + cfg.cls : '');
+    root.style.cssText += ';' + styleVars(st) + `;width:${W}px;height:${H}px`;
+    const fx = document.createElement('div'); fx.className = 'ms-bgfx'; root.appendChild(fx);
+    const layer = document.createElement('div'); layer.style.cssText = 'position:absolute;inset:0;z-index:2'; root.appendChild(layer);
+    const vg = document.createElement('div'); vg.className = 'ms-vig'; root.appendChild(vg);
+    const gr = document.createElement('div'); gr.className = 'ms-grain'; root.appendChild(gr);
+    const S = Stage(layer, W, H); S.style = st;
+    const c = Object.assign({}, mo.slots, cfg.content || {});
+    const tl = gsap.timeline({ paused: true, defaults: { ease: 'power3.out', duration: .6 } });
+    mo.build(S, c, tl);
+    const nMedia = (st.gray || cfg.media === false) ? 0 : fillMedia(layer, Object.assign({}, cfg, { content: c }), mo, S);
+    const dur = Math.max(cfg.dur || mo.dur, tl.duration());
+    tl.to({}, { duration: Math.max(0, dur - tl.duration()) });
+    if (st.drift !== false) tl.fromTo(layer, { scale: 1 }, { scale: 1.035, duration: dur, ease: 'none' }, 0);
+    return { tl, dur, S, nMedia };
+  };
+  MS.config = (motion, style, content, extra) => JSON.stringify(Object.assign({ motion, style, content: content || {} }, extra || {}), null, 2);
+})(window);
+
+/* 风格库：只写配色、材质、字体，不写任何运动 */
+MS.style('gray', { sw: ['#e9e9e7','#9a9a98','#f6f6f4'], name: '灰盒', en: 'Graybox', desc: '去掉颜色和文字，只看几何与时间。检验动态本身好不好看。', gray: true, drift: false,
+  vars: { bg: '#e9e9e7', fg: '#bdbdbb', fg2: '#cfcfcd', accent: '#9a9a98', 'on-accent': '#9a9a98', card: '#f6f6f4', 'card-bd': '1px solid #d8d8d6', 'card-sh': '0 18px 40px rgba(0,0,0,.08)',
+    'hi-card': '#d9d9d7', 'hi-bd': '1px solid #c4c4c2', bar: '#d2d2d0', chip: '#d6d6d4', 'chip-bd': 'none', dot: '#bdbdbb', line: '#c9c9c7', glow: 'rgba(0,0,0,.06)', ph: '#d6d6d4', mark: '#cfcfcd' } });
+MS.style('ink-orange', { sw: ['#0a0908','#ff7a1a','#1a1511'], name: '黑橙电影感', en: 'Ink & Ember', desc: '纯黑底、单一橙色强调、暗角和颗粒，口播最稳的一套。',
+  vars: { bg: '#0a0908', bgfx: 'radial-gradient(ellipse at 50% 120%,rgba(255,122,26,.16),transparent 60%)', fg: '#f4efe8', fg2: '#a89f95', accent: '#ff7a1a', 'on-accent': '#140c05',
+    card: 'linear-gradient(180deg,#1a1511,#100d0a)', 'card-bd': '1.5px solid rgba(255,122,26,.28)', 'hi-card': 'linear-gradient(180deg,#2a1b0f,#140e09)', 'hi-bd': '2.5px solid #ff7a1a',
+    bar: 'rgba(255,255,255,.12)', chip: 'rgba(255,122,26,.10)', 'chip-fg': '#ffb27a', 'chip-bd': '1.5px solid rgba(255,122,26,.45)', dot: '#5a4d42', line: 'rgba(255,122,26,.45)',
+    glow: 'rgba(255,122,26,.32)', mark: 'rgba(255,122,26,.35)', ph: 'linear-gradient(135deg,#2a2420,#120f0c)', grain: '.08', vig: 'rgba(0,0,0,.75)' } });
+MS.style('ice-glass', { sw: ['#f4f6fb','#1a3cb0','#ffffff'], name: '冰蓝玻璃', en: 'Ice Glass', desc: '白底 + 深蓝光晕 + 白色玻璃卡片，干净、科技、高级。',
+  vars: { bg: '#f4f6fb', bgfx: 'radial-gradient(ellipse 80% 62% at 50% 52%,rgba(16,36,128,.97),rgba(30,70,200,.7) 45%,rgba(120,150,240,.25) 70%,transparent 86%)', tsh: '0 2px 22px rgba(8,24,100,.55)', fg: '#ffffff', fg2: '#c9d6ff', accent: '#4f7cff', 'on-accent': '#ffffff',
+    card: 'linear-gradient(180deg,rgba(255,255,255,.96),rgba(236,241,255,.9))', 'card-bd': '1px solid rgba(255,255,255,.9)', 'card-sh': '0 24px 60px rgba(10,30,110,.35)', 'card-blur': 'blur(10px)',
+    'hi-card': 'linear-gradient(180deg,#ffffff,#e3ebff)', 'hi-bd': '2px solid #4f7cff', bar: 'rgba(20,40,120,.16)', chip: '#ffffff', 'chip-fg': '#0d1b4d', 'chip-bd': '1px solid rgba(255,255,255,.9)',
+    dot: '#c9d6ff', line: 'rgba(200,215,255,.85)', glow: 'rgba(120,160,255,.5)', mark: 'rgba(79,124,255,.35)', ph: 'linear-gradient(135deg,#c9d6ff,#7e9cff)', 'card-fg': '#0d1b4d', 'card-fg2': '#5b6a9a',
+    'font-title': '"Noto Serif SC","Noto Serif CJK SC",serif', 'title-w': '700' } });
+MS.style('khaki-gold', { sw: ['#fbf8f2','#b8892f','#2b1d12'], name: '卡其鎏金', en: 'Khaki Gilt', desc: '白底、深棕文字、鎏金强调，适合公众号和企业主内容。', drift: true,
+  vars: { bg: '#fbf8f2', bgfx: 'radial-gradient(ellipse at 80% 0%,rgba(184,137,47,.16),transparent 55%)', fg: '#2b1d12', fg2: '#8a6d4b', accent: '#b8892f', 'on-accent': '#ffffff',
+    card: '#ffffff', 'card-bd': '2px solid #e6dac5', 'card-sh': '0 20px 46px rgba(80,55,20,.12)', 'hi-card': '#fff7e6', 'hi-bd': '2.5px solid #b8892f', bar: '#efe5d3',
+    chip: '#efe5d3', 'chip-fg': '#6b4f2f', 'chip-bd': 'none', dot: '#d9c7a5', line: '#d4bf98', glow: 'rgba(184,137,47,.22)', mark: 'rgba(184,137,47,.28)', ph: 'linear-gradient(135deg,#e9dcc4,#cdb48a)' } });
+MS.style('silver-green', { sw: ['#d6d9dc','#1f5c4a','#c9a457'], name: '银灰墨绿', en: 'Silver Pine', desc: '银灰底配墨绿和一点鎏金，冷静、克制、显贵。',
+  vars: { bg: 'linear-gradient(160deg,#e6e8ea,#c9cdd1)', bgfx: 'radial-gradient(ellipse at 20% 100%,rgba(22,64,52,.25),transparent 60%)', fg: '#16302a', fg2: '#5d6b67', accent: '#1f5c4a', 'on-accent': '#f2efe6',
+    card: 'linear-gradient(180deg,#f7f8f9,#e7eaec)', 'card-bd': '1px solid #ffffff', 'card-sh': '0 22px 50px rgba(20,40,36,.18)', 'hi-card': '#1f3d35', 'hi-bd': '2px solid #c9a457', 'card-fg': '#16302a', 'hi-fg': '#f2efe6',
+    bar: 'rgba(22,48,42,.12)', chip: '#16302a', 'chip-fg': '#e8e4d6', 'chip-bd': 'none', dot: '#9aa4a2', line: '#7f8c89', glow: 'rgba(31,92,74,.25)', mark: 'rgba(201,164,87,.35)', ph: 'linear-gradient(135deg,#b9c2c0,#7f8f8a)' } });
+MS.style('paper-ink', { sw: ['#f5f1e8','#111111','#c8361f'], name: '纸白水墨', en: 'Paper & Ink', desc: '暖白纸面、黑字、朱红点睛，像一本杂志。', drift: true,
+  vars: { bg: '#f5f1e8', bgfx: 'none', fg: '#111111', fg2: '#6a655c', accent: '#c8361f', 'on-accent': '#ffffff', card: '#fffdf8', 'card-bd': '1.5px solid #1a1a1a', rad: '4px', 'card-sh': '8px 8px 0 #1a1a1a',
+    'hi-card': '#fffdf8', 'hi-bd': '2.5px solid #c8361f', bar: '#d9d3c6', chip: '#111111', 'chip-fg': '#f5f1e8', 'chip-bd': 'none', dot: '#1a1a1a', line: '#1a1a1a', 'ring-w': '2px', glow: 'rgba(200,54,31,.12)',
+    mark: 'rgba(200,54,31,.22)', ph: 'repeating-linear-gradient(45deg,#e3ddd0 0 10px,#ece7dc 10px 20px)', 'title-ls': '.02em', grain: '.05' } });
+MS.style('aurora', { sw: ['#070a16','#5a50ff','#36f1c7'], name: '极光夜幕', en: 'Aurora Night', desc: '深夜蓝底、青紫极光、薄荷强调，适合 AI 和科技发布。',
+  vars: { bg: '#070a16', bgfx: 'radial-gradient(ellipse at 20% 10%,rgba(90,80,255,.35),transparent 50%),radial-gradient(ellipse at 85% 90%,rgba(0,220,190,.28),transparent 55%)', fg: '#eef2ff', fg2: '#8e98c4', accent: '#36f1c7', 'on-accent': '#04110d',
+    card: 'linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03))', 'card-bd': '1px solid rgba(255,255,255,.14)', 'card-blur': 'blur(14px)', 'card-sh': '0 30px 70px rgba(0,0,0,.5)', 'hi-card': 'rgba(54,241,199,.10)', 'hi-bd': '2px solid #36f1c7',
+    bar: 'rgba(255,255,255,.14)', chip: 'rgba(255,255,255,.06)', 'chip-fg': '#c9d2ff', 'chip-bd': '1px solid rgba(255,255,255,.16)', dot: 'rgba(200,210,255,.45)', line: 'rgba(160,170,255,.4)', glow: 'rgba(54,241,199,.3)', mark: 'rgba(54,241,199,.28)',
+    ph: 'linear-gradient(135deg,#1b2350,#0b1030)', grain: '.05', vig: 'rgba(0,0,0,.5)' } });
+MS.style('editorial', { sw: ['#efece6','#141414','#ffd400'], name: '杂志排版', en: 'Editorial', desc: '米白纸面、粗黑字、明黄色块，像一本潮流杂志的内页。', drift: true,
+  vars: { bg: '#efece6', bgfx: 'none', fg: '#141414', fg2: '#6b665e', accent: '#ffd400', 'on-accent': '#141414', 'hi-text': '#141414', tsh: 'none',
+    card: '#ffffff', 'card-bd': '3px solid #141414', rad: '0px', 'card-sh': 'none', 'hi-card': '#ffd400', 'hi-bd': '3px solid #141414', 'hi-fg': '#141414',
+    bar: '#d8d3ca', chip: '#141414', 'chip-fg': '#ffffff', 'chip-bd': 'none', dot: '#141414', line: '#141414', 'ring-w': '4px', glow: 'rgba(0,0,0,0)', mark: 'rgba(255,212,0,.75)',
+    ph: 'repeating-linear-gradient(-45deg,#dcd7ce 0 14px,#e6e2da 14px 28px)', 'font-title': '"Noto Sans SC","Noto Sans CJK SC",sans-serif', 'title-w': '900', 'title-ls': '-.01em' } });
+MS.style('chalk', { sw: ['#1e2925','#f1f0ea','#f6d26b'], name: '粉笔手绘', en: 'Chalkboard', desc: '墨绿黑板、粉笔白字、虚线卡片和一点粉笔黄，适合教程和讲课。',
+  vars: { bg: '#1e2925', bgfx: 'radial-gradient(ellipse at 50% 40%,rgba(255,255,255,.05),transparent 70%)', fg: '#f1f0ea', fg2: '#a9b3ad', accent: '#f6d26b', 'on-accent': '#1e2925',
+    card: 'rgba(255,255,255,.04)', 'card-bd': '2.5px dashed rgba(241,240,234,.55)', rad: '14px', 'card-sh': 'none', 'hi-card': 'rgba(246,210,107,.08)', 'hi-bd': '2.5px dashed #f6d26b',
+    bar: 'rgba(241,240,234,.2)', chip: 'rgba(255,255,255,.05)', 'chip-fg': '#f1f0ea', 'chip-bd': '2px dashed rgba(241,240,234,.6)', dot: 'rgba(241,240,234,.6)', line: 'rgba(241,240,234,.55)', glow: 'rgba(0,0,0,0)',
+    mark: 'rgba(246,210,107,.22)', ph: 'repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 8px,transparent 8px 16px)', grain: '.14', vig: 'rgba(0,0,0,.45)', 'title-w': '700' } });
+MS.style('mono-white', { sw: ['#ffffff','#0a0a0a','#1f6feb'], name: '极简白', en: 'Minimal White', desc: '纯白底、黑字、一点蓝，没有阴影和装饰，最干净的一套。', drift: true,
+  vars: { bg: '#ffffff', bgfx: 'none', fg: '#0a0a0a', fg2: '#8a8a8a', accent: '#1f6feb', 'on-accent': '#ffffff', card: '#f5f5f5', 'card-bd': '1px solid #ececec', rad: '18px', 'card-sh': 'none',
+    'hi-card': '#eef4ff', 'hi-bd': '2px solid #1f6feb', 'hi-fg': '#0a0a0a', bar: '#e3e3e3', chip: '#f2f2f2', 'chip-fg': '#0a0a0a', 'chip-bd': 'none', dot: '#cfcfcf', line: '#d6d6d6', 'ring-w': '2px',
+    glow: 'rgba(0,0,0,0)', mark: 'rgba(31,111,235,.14)', ph: '#eeeeee', 'font-title': '"Noto Sans SC","Noto Sans CJK SC",sans-serif', 'title-w': '800', 'title-ls': '-.01em' } });
+MS.style('doodle', { sw: ['#fbf7ee','#1b1b1b','#ff6a3d'], name: '手绘涂鸦', en: 'Marker Doodle', desc: '米白纸面、黑色马克笔描边、不规则手绘边框和一点荧光橙，像现场在白板上画出来。', drift: true,
+  vars: { bg: '#fbf7ee', bgfx: 'radial-gradient(circle at 1px 1px,rgba(27,27,27,.10) 1px,transparent 1.5px) 0 0/26px 26px', fg: '#1b1b1b', fg2: '#5b564d', accent: '#ff6a3d', 'on-accent': '#ffffff', 'hi-text': '#ff6a3d',
+    card: '#ffffff', 'card-bd': '3px solid #1b1b1b', rad: '255px 18px 225px 18px / 18px 225px 18px 255px', 'card-sh': '6px 7px 0 rgba(27,27,27,.9)', 'hi-card': '#fff4d6', 'hi-bd': '3.5px solid #ff6a3d',
+    bar: 'rgba(27,27,27,.16)', chip: '#ffffff', 'chip-fg': '#1b1b1b', 'chip-bd': '2.5px solid #1b1b1b', dot: '#1b1b1b', line: '#1b1b1b', 'ring-w': '3.5px', glow: 'rgba(0,0,0,0)',
+    mark: 'rgba(255,214,0,.55)', ph: 'repeating-linear-gradient(-45deg,rgba(27,27,27,.08) 0 3px,transparent 3px 12px)', 'font-title': '"Noto Sans SC","Noto Sans CJK SC",sans-serif', 'title-w': '900', 'title-ls': '-.01em', grain: '.05' } });
+MS.style('papercraft', { sw: ['#f3e6d3','#e0553b','#fffaf2'], name: '纸艺立体', en: 'Paper Craft', desc: '暖色卡纸、层层叠起的纸片投影和珊瑚红点睛，像手工剪纸叠出来的立体画面。', drift: true,
+  vars: { bg: 'linear-gradient(170deg,#f6ead9,#ead8bf)', bgfx: 'radial-gradient(ellipse at 50% 115%,rgba(224,85,59,.18),transparent 60%),repeating-linear-gradient(0deg,rgba(120,90,60,.025) 0 2px,transparent 2px 5px)', fg: '#3a2618', fg2: '#8a6a50', accent: '#e0553b', 'on-accent': '#fffaf2', 'hi-text': '#e0553b',
+    card: '#fffaf2', 'card-bd': 'none', rad: '14px', 'card-sh': '0 2px 0 #eadcc6,0 5px 0 #dcc9ab,0 9px 0 #cdb592,0 22px 30px rgba(80,50,20,.22)', 'hi-card': '#ffe9e2', 'hi-bd': 'none',
+    bar: 'rgba(90,60,30,.14)', chip: '#fffaf2', 'chip-fg': '#3a2618', 'chip-bd': 'none', dot: '#c9a982', line: 'rgba(90,60,30,.35)', 'ring-w': '6px', glow: 'rgba(224,85,59,.18)',
+    mark: 'rgba(224,85,59,.22)', ph: 'linear-gradient(135deg,#efdcc2,#e3caa6)', 'font-title': '"Noto Sans SC","Noto Sans CJK SC",sans-serif', 'title-w': '900', tsh: '0 3px 0 rgba(255,250,242,.9),0 6px 14px rgba(80,50,20,.18)', grain: '.06', vig: 'rgba(80,50,20,.18)' } });
+
+/* 动态库：只写几何与时间。元素只用角色（card/chip/dot/line/title/label/num/ph/ring/glow），颜色全部交给风格库。
+ * 每个动态：MS.def(id, {n, name, en, group, use, dur, sfx, slots}, (S, c, tl) => {...})
+ */
+const U = S => S.u;
+// ================= A 文字（01–04 + 21–28）
+MS.def('keyword-pop', { n: 1, name: '关键词强调', en: 'Keyword Pop', group: '文字', use: '讲重点', sfx: 'pop', slots: { pre: '复购率', key: '翻了一倍', post: '只用了三个月' } }, (S, c, tl) => {
+  const u = U(S), a = S.title(c.pre, { y: S.cy - 120 * u, fs: 70 * u }), k = S.title(c.key, { fs: 150 * u, cls: 'm-hi' }), b = S.label(c.post, { y: S.cy + 140 * u, fs: 40 * u });
+  const ul = S.el('line', { cls: 'hi', w: 520 * u, h: 12 * u, y: S.cy + 92 * u, origin: '0% 50%' });
+  tl.from(a, { y: '-=40', opacity: 0 }, .1).from(k, { scale: .6, opacity: 0, ease: 'back.out(2.2)' }, .5).from(ul, { scaleX: 0, duration: .35, ease: 'power2.out' }, .95).from(b, { opacity: 0, y: '+=20' }, 1.2)
+    .to(k, { scale: 1.06, duration: .25, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 1.8);
+});
+MS.def('press-title', { n: 2, name: '逐词压印', en: 'Press Title', group: '文字', use: '开场 · 章节标题', sfx: 'thud × 词数', slots: { words: ['企业', '怎么', '落地', 'Agent'] } }, (S, c, tl) => {
+  const u = U(S), n = c.words.length, cw = w => Array.from(w).reduce((a, ch) => a + (/[\x00-\x7f]/.test(ch) ? .62 : 1), 0);
+  const tot0 = c.words.reduce((a, w) => a + cw(w), 0), fs = S.V ? Math.min(120 * u, S.W * .88 / Math.max(...c.words.map(cw))) : Math.min(150 * u, (S.W * .86 - (n - 1) * 24 * u) / tot0);
+  const ys = S.V ? S.col(n, 150 * u) : c.words.map(() => S.cy);
+  let x = S.cx - (tot0 * fs + (n - 1) * 24 * u) / 2;
+  c.words.forEach((w, i) => {
+    const wd = cw(w) * fs;
+    const e = S.title(w, { fs, x: S.V ? S.cx : x + wd / 2, y: ys[i], cls: i === n - 1 ? 'm-hi' : '' }); x += wd + 24 * u;
+    tl.fromTo(e, { scale: 1.28, opacity: 0, filter: 'blur(7px)' }, { scale: 1, opacity: 1, filter: 'blur(0px)', duration: .35 }, .2 + i * .14);
+  });
+  const ul = S.el('line', { cls: 'hi', w: (S.V ? 520 : 900) * u, h: 8 * u, y: S.V ? ys[n - 1] + 100 * u : S.cy + 110 * u, origin: '0% 50%' });
+  tl.from(ul, { scaleX: 0, duration: .5 }, .3 + n * .14);
+});
+MS.def('typewriter', { n: 3, name: '打字机', en: 'Typewriter', group: '文字', use: '提示词 · 对话', sfx: 'key tick', slots: { label: '你', text: '帮我把这份订单表做成客户分层' } }, (S, c, tl) => {
+  const u = U(S), w = (S.V ? 940 : 1300) * u, card = S.el('card', { w, h: 220 * u, bars: false });
+  const av = S.el('chip', { parent: card, text: c.label, cls: 'hi', w: 90 * u, h: 90 * u, fs: 38 * u, x: 90 * u, y: 110 * u });
+  const tx = S.el('title', { parent: card, text: '', fs: 46 * u, x: 160 * u, y: 110 * u, set: { xPercent: 0 }, css: { textAlign: 'left' } });
+  const cur = S.el('line', { parent: card, cls: 'hi', w: 5 * u, h: 56 * u, x: 160 * u, y: 110 * u });
+  tl.from(card, { y: '+=60', opacity: 0, rotationX: 12 }, 0);
+  const chars = Array.from(c.text), t0 = .6, per = .055; const o = { i: 0 };
+  tl.to(o, { i: chars.length, duration: chars.length * per, ease: 'none', onUpdate: () => { tx.textContent = chars.slice(0, Math.round(o.i)).join(''); gsap.set(cur, { x: 160 * u + tx.offsetWidth + 10 * u }); } }, t0);
+  tl.to(cur, { opacity: 0, duration: .01, repeat: 7, yoyo: true, repeatDelay: .25 }, t0 + chars.length * per);
+});
+MS.def('strike-rewrite', { n: 4, name: '划掉改写', en: 'Strike & Rewrite', group: '文字', use: '讲误区', sfx: 'slash + pop', slots: { wrong: '多发朋友圈就能卖货', right: '先分层，再触达' } }, (S, c, tl) => {
+  const u = U(S), a = S.title(c.wrong, { fs: 84 * u, y: S.cy - 70 * u }), cut = S.el('line', { cls: 'hi', w: c.wrong.length * 86 * u, h: 10 * u, y: S.cy - 70 * u, origin: '0% 50%' });
+  const b = S.title(c.right, { fs: 110 * u, cls: 'm-hi', y: S.cy + 90 * u });
+  tl.from(a, { opacity: 0, y: '-=30' }, .1).from(cut, { scaleX: 0, duration: .3, ease: 'power2.in' }, 1.0).to(a, { opacity: .35, duration: .2 }, 1.3).from(b, { scale: .7, opacity: 0, ease: 'back.out(2)' }, 1.5);
+});
+// ================= B 数字和时间（05–09）
+MS.def('odometer', { n: 5, name: '数字滚动', en: 'Odometer', group: '数字和时间', use: '大数字', sfx: 'tick 递增', slots: { value: 68955528, label: 'Claude Code · 2026 年 11 月 npm 下载量', unit: '' } }, (S, c, tl) => {
+  const u = U(S), s = c.value.toLocaleString('en-US'), n = s.length, fs = Math.min((S.V ? 150 : 220) * u, S.W * .9 / (n * .62 + n * .01)), cw = fs * .62;
+  const xs = S.row(n, cw + Math.min(10 * u, fs * .05)); let di = 0;
+  Array.from(s).forEach((ch, i) => {
+    if (!/\d/.test(ch)) { S.num(ch, { fs, x: xs[i], y: S.cy }); return; }
+    const box = S.el('card', { w: cw, h: fs * 1.08, x: xs[i], y: S.cy, bars: false, css: { overflow: 'hidden' } });
+    const strip = S.el('num', { parent: box, fs, html: '0123456789' + '0123456789'.split('').join('<br>').replace(/^/, '') , x: cw / 2, y: 0, set: { yPercent: 0 }, css: { lineHeight: 1.08, whiteSpace: 'normal', width: cw + 'px' } });
+    strip.innerHTML = Array.from('01234567890123456789').map(d => `<div style="height:${fs * 1.08}px">${d}</div>`).join('');
+    const tgt = 10 + +ch; tl.fromTo(strip, { y: 0 }, { y: -tgt * fs * 1.08, duration: 1.4 + di * .08, ease: 'power2.out' }, .3); di++;
+  });
+  const lb = S.label(c.label, { y: S.cy + fs * .8, fs: 40 * u }); tl.from(lb, { opacity: 0, y: '+=20' }, 1.4);
+});
+MS.def('before-after', { n: 6, name: '前后对比滑块', en: 'Before / After', group: '数字和时间', use: '看差别', sfx: 'swipe', slots: { before: '之前', after: '之后' } }, (S, c, tl) => {
+  const u = U(S), w = (S.V ? 900 : 1400) * u, h = (S.V ? 1100 : 720) * u;
+  const A = S.el('ph', { w, h }), B = S.el('card', { w, h, cls: 'hi', bars: 4, css: { clipPath: 'inset(0 100% 0 0)' } });
+  const ln = S.el('line', { cls: 'hi', w: 8 * u, h: h + 40 * u, x: S.cx - w / 2 });
+  const la = S.chip(c.before, { x: S.cx - w / 2 + 120 * u, y: S.cy - h / 2 + 70 * u }), lb = S.chip(c.after, { cls: 'hi', x: S.cx + w / 2 - 120 * u, y: S.cy - h / 2 + 70 * u });
+  tl.from([A], { opacity: 0, scale: .96 }, 0).from(la, { opacity: 0 }, .3)
+    .to(B, { clipPath: 'inset(0 0% 0 0)', duration: 1.6, ease: 'sine.inOut' }, .8).to(ln, { x: S.cx + w / 2, duration: 1.6, ease: 'sine.inOut' }, .8).from(lb, { opacity: 0, scale: .8 }, 2.2);
+});
+MS.def('timeline-dolly', { n: 7, name: '时间轴推进', en: 'Timeline Dolly', group: '数字和时间', use: '历程 · 版本更新', sfx: 'tick × 节点', dur: 5, slots: { items: ['2025.09', '2026.01', '2026.04', '2026.07', '2026.11'], labels: ['发布', '进入 2.1', '第 100 版', '第 200 版', '最新'] } }, (S, c, tl) => {
+  const u = U(S), n = c.items.length, gap = 520 * u, wrap = S.el(null, { w: 1, h: 1, x: S.cx, y: S.cy });
+  const ln = S.el('line', { parent: wrap, w: gap * (n - 1) + 200 * u, h: 6 * u, x: gap * (n - 1) / 2, y: 0 });
+  const nodes = c.items.map((t, i) => {
+    const g = S.el(null, { parent: wrap, x: i * gap, y: 0, w: 1, h: 1 });
+    const d = S.el('dot', { parent: g, w: 34 * u, h: 34 * u, x: 0, y: 0 }), a = S.label(t, { parent: g, x: 0, y: -80 * u, fs: 34 * u }), b = S.title(c.labels[i] || '', { parent: g, x: 0, y: 90 * u, fs: 52 * u });
+    return { d, a, b, h: S.hiOf(d) };
+  });
+  const per = 3.6 / n;
+  nodes.forEach((o, i) => { const t = .4 + i * per; tl.to(wrap, { x: S.cx - i * gap, duration: per * .8, ease: 'power2.inOut' }, t - per * .6).to([o.d, o.h], { scale: 1.6, duration: .25, ease: 'back.out(3)' }, t).to(o.h, { opacity: 1, duration: .15 }, t).from([o.a, o.b], { opacity: 0, y: '+=16', duration: .3 }, t); });
+  tl.set(wrap, { x: S.cx }, 0);
+});
+MS.def('map-flylines', { n: 8, name: '地图动画', en: 'Map Flylines', group: '数字和时间', use: '门店分布 · 路线', sfx: 'connect', slots: { hub: '总部', cities: ['A 城', 'B 城', 'C 城', 'D 城', 'E 城', 'F 城'] } }, (S, c, tl) => {
+  const u = U(S), R = (S.V ? 380 : 420) * u, n = c.cities.length, svgNS = 'http://www.w3.org/2000/svg';
+  const map = S.el('card', { w: R * 2.6, h: R * 2.2, bars: false, css: { opacity: .55 } });
+  const svg = document.createElementNS(svgNS, 'svg'); svg.setAttribute('width', S.W); svg.setAttribute('height', S.H); svg.style.cssText = 'position:absolute;left:0;top:0;overflow:visible'; S.root.appendChild(svg);
+  const hub = S.el('dot', { cls: 'hi', w: 40 * u, h: 40 * u }), hl = S.chip(c.hub, { cls: 'hi', y: S.cy + 70 * u, fs: 30 * u, h: 60 * u });
+  tl.from(map, { opacity: 0, scale: .9 }, 0).from(hub, { scale: 0, ease: 'back.out(3)' }, .3).from(hl, { opacity: 0 }, .4);
+  c.cities.forEach((nm, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / n + .3, x = S.cx + Math.cos(a) * R * 1.05, y = S.cy + Math.sin(a) * R * .8;
+    const p = document.createElementNS(svgNS, 'path'); const mx = (S.cx + x) / 2, my = Math.min(S.cy, y) - 140 * u;
+    p.setAttribute('d', `M${S.cx},${S.cy} Q${mx},${my} ${x},${y}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', 'var(--accent)'); p.setAttribute('stroke-width', 4 * u); p.setAttribute('pathLength', 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; svg.appendChild(p);
+    const d = S.el('dot', { w: 24 * u, h: 24 * u, x, y }), l = S.label(nm, { x, y: y + 44 * u, fs: 28 * u });
+    const t = .8 + i * .22; tl.from(d, { scale: 0, ease: 'back.out(3)', duration: .3 }, t).to(p, { strokeDashoffset: 0, duration: .6, ease: 'power2.inOut' }, t + .05).from(l, { opacity: 0, duration: .3 }, t + .2);
+  });
+});
+MS.def('time-lapse', { n: 9, name: '时钟快进', en: 'Time Lapse', group: '数字和时间', use: '讲效率', sfx: 'ticking 渐快', slots: { from: '2 天', to: '10 分钟', label: '工资核算' } }, (S, c, tl) => {
+  const u = U(S), R = 260 * u, cx = S.V ? S.cx : S.cx - 360 * u, cy = S.V ? S.cy - 300 * u : S.cy;
+  const face = S.el('ring', { cls: 'hi', w: R * 2, h: R * 2, x: cx, y: cy, css: { borderWidth: 8 * u + 'px' } });
+  const hh = S.el('line', { w: 12 * u, h: R * .55, x: cx, y: cy - R * .27, origin: '50% 100%' }), mm = S.el('line', { cls: 'hi', w: 8 * u, h: R * .82, x: cx, y: cy - R * .41, origin: '50% 100%' });
+  for (let i = 0; i < 12; i++) S.el('dot', { w: 12 * u, h: 12 * u, x: cx + Math.sin(i * Math.PI / 6) * R * .86, y: cy - Math.cos(i * Math.PI / 6) * R * .86 });
+  const tx = S.V ? S.cx : S.cx + 300 * u, ty = S.V ? S.cy + 220 * u : S.cy;
+  const lb = S.label(c.label, { x: tx, y: ty - 150 * u, fs: 40 * u }), a = S.title(c.from, { x: tx, y: ty - 40 * u, fs: 90 * u }), cut = S.el('line', { cls: 'hi', w: 220 * u, h: 8 * u, x: tx, y: ty - 40 * u, origin: '0% 50%' }), b = S.num(c.to, { x: tx, y: ty + 110 * u, fs: 140 * u });
+  tl.from(face, { scale: .6, opacity: 0, ease: 'back.out(1.6)' }, 0).to(hh, { rotation: 720, duration: 2.4, ease: 'power2.in' }, .3).to(mm, { rotation: 2880, duration: 2.4, ease: 'power2.in' }, .3)
+    .from([lb, a], { opacity: 0, x: '+=40', stagger: .1 }, .4).from(cut, { scaleX: 0, duration: .3 }, 2.4).to(a, { opacity: .35 }, 2.6).from(b, { scale: .6, opacity: 0, ease: 'back.out(2)' }, 2.7);
+});
+// ================= C 3D 空间（10–15）
+MS.def('exploded-view', { n: 10, name: '3D 拆解', en: 'Exploded View', group: '3D 空间', use: '结构 · 原理', sfx: 'mech swoosh', slots: { layers: ['背景', '画面', '动效', '字幕', '音效'] } }, (S, c, tl) => {
+  const u = U(S), n = c.layers.length, w = (S.V ? 640 : 760) * u, h = w * .6;
+  const rig = S.el(null, { w, h, css: { transformStyle: 'preserve-3d' }, set: { rotationX: 0, rotationZ: 0 } }); S.root.style.perspective = 2400 * u + 'px';
+  const ls = c.layers.map((t, i) => { const L = S.el('card', { parent: rig, w, h, x: w / 2, y: h / 2, cls: i === n - 1 ? 'hi' : '', bars: 2, set: { z: 0 } }); const lb = S.chip(t, { parent: rig, x: w + 120 * u, y: h / 2, fs: 30 * u, h: 64 * u, set: { z: 0 } }); return [L, lb]; });
+  tl.to(rig, { rotationX: 55, rotationZ: -30, duration: 1, ease: 'power3.inOut' }, .3);
+  ls.forEach(([L, lb], i) => { const z = (i - (n - 1) / 2) * 130 * u; tl.to([L, lb], { z, duration: .8, ease: 'power3.out' }, 1.1 + i * .15).from(lb, { opacity: 0, duration: .3 }, 1.3 + i * .15); });
+});
+MS.def('deck-deal', { n: 11, name: '发牌飞入', en: 'Deck Deal', group: '3D 空间', use: '清单 · 合集', sfx: 'flick 连发', slots: { count: 10 } }, (S, c, tl) => {
+  const u = U(S), n = c.count, cols = S.V ? 2 : 5, cw = (S.V ? 380 : 300) * u, ch = cw * .66, pos = S.grid(n, cols, cw + 30 * u, ch + 30 * u);
+  const cards = pos.map((p, i) => S.el('card', { w: cw, h: ch, cls: i === 0 ? 'hi' : '', set: { x: S.cx, y: S.cy + 40 * u, rotation: (i % 5 - 2) * 3, z: 0 } }));
+  tl.from(cards, { opacity: 0, y: '+=200', stagger: .02, duration: .4 }, 0).to(cards, { y: '+=30', duration: .2, ease: 'power2.in' }, .5);
+  let t = .75; cards.slice().reverse().forEach((e, k) => { const p = pos[n - 1 - k]; tl.to(e, { x: p.x, y: p.y, rotation: 0, duration: .55, ease: 'back.out(1.4)' }, t); t += Math.max(.04, .12 - k * .01); });
+});
+MS.def('flip-reveal', { n: 12, name: '翻转揭晓', en: 'Flip Reveal', group: '3D 空间', use: '排行榜 · 公布结果', sfx: 'flip + hit', slots: { items: ['第 3 名', '第 2 名', '第 1 名'] } }, (S, c, tl) => {
+  const u = U(S), n = c.items.length, w = (S.V ? 620 : 420) * u, h = (S.V ? 360 : 540) * u, xs = S.V ? c.items.map(() => S.cx) : S.row(n, w + 40 * u), ys = S.V ? S.col(n, h + 30 * u) : c.items.map(() => S.cy);
+  S.root.style.perspective = 2000 * u + 'px';
+  c.items.forEach((t, i) => {
+    const box = S.el(null, { w, h, x: xs[i], y: ys[i], css: { transformStyle: 'preserve-3d' } });
+    const back = S.el('card', { parent: box, w, h, x: w / 2, y: h / 2, bars: false, html: '<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:' + 160 * u + 'px;font-weight:900;opacity:.5">?</div>', css: { backfaceVisibility: 'hidden' } });
+    const front = S.el('card', { parent: box, w, h, x: w / 2, y: h / 2, cls: i === n - 1 ? 'hi' : '', bars: false, css: { backfaceVisibility: 'hidden' }, set: { rotationY: 180 } });
+    S.title(t, { parent: front, x: w / 2, y: h / 2, fs: 64 * u });
+    tl.from(box, { y: '+=80', opacity: 0, duration: .4 }, .1 + i * .1).to(box, { rotationY: 180, duration: .7, ease: 'back.out(1.4)' }, 1.2 + i * .5);
+  });
+});
+MS.def('push-through', { n: 13, name: '镜头穿越', en: 'Push Through', group: '3D 空间', use: '一镜到底', sfx: 'whoosh', slots: { a: '上一个画面', b: '下一个画面' } }, (S, c, tl) => {
+  const u = U(S), w = (S.V ? 900 : 1300) * u, h = (S.V ? 1200 : 760) * u;
+  const A = S.el('card', { w, h, bars: 5 }), at = S.title(c.a, { fs: 80 * u, cls: 'oc' }), B = S.el('card', { w, h, cls: 'hi', bars: 3 }), bt = S.title(c.b, { fs: 80 * u, cls: 'oc' });
+  tl.set([B, bt], { scale: .55, opacity: 0 }, 0).from([A, at], { opacity: 0, scale: .9 }, 0)
+    .to([A, at], { scale: 8, opacity: 0, filter: 'blur(14px)', duration: .7, ease: 'power2.in' }, 1.5).to([B, bt], { scale: 1, opacity: 1, duration: .8, ease: 'power3.out' }, 1.95);
+});
+MS.def('parallax', { n: 14, name: '视差分层', en: 'Parallax', group: '3D 空间', use: '图片变纵深', sfx: '环境声', slots: { bgword: 'AI幸运鑫', title: '前景 · 中景 · 背景' } }, (S, c, tl) => {
+  const u = U(S), bg = S.title(c.bgword + '  ' + c.bgword, { fs: 340 * u, css: { opacity: .08 } });
+  const mid = [0, 1, 2, 3].map(i => S.el('ph', { w: 360 * u, h: 240 * u, x: S.cx + (i - 1.5) * 420 * u, y: S.cy + (i % 2 ? 60 : -60) * u }));
+  const fg = S.el('card', { cls: 'hi', w: 560 * u, h: 300 * u, y: S.cy + 120 * u, bars: false }), ft = S.title(c.title, { fs: 52 * u, y: S.cy + 120 * u, cls: 'oc' });
+  tl.fromTo(bg, { x: S.cx + 60 * u }, { x: S.cx - 60 * u, duration: 4, ease: 'none' }, 0).fromTo(mid, { x: '+=120' }, { x: '-=240', duration: 4, ease: 'none' }, 0).fromTo([fg, ft], { x: S.cx + 220 * u }, { x: S.cx - 220 * u, duration: 4, ease: 'none' }, 0).from([fg, ft], { opacity: 0, duration: .5 }, .3);
+});
+MS.def('orbit', { n: 15, name: '环绕旋转', en: 'Orbit', group: '3D 空间', use: '生态 · 全家桶', sfx: 'drone', slots: { center: 'Codex', items: ['分层', 'SOP', '成交', '复购', '朋友圈', '审核'] } }, (S, c, tl) => {
+  const u = U(S), n = c.items.length, R = (S.V ? 360 : 420) * u;
+  const hub = S.chip(c.center, { cls: 'hi', fs: 46 * u, h: 120 * u, z: 5 }), els = c.items.map(t => S.chip(t, { fs: 34 * u }));
+  const o = { a: 0 }; const upd = () => els.forEach((e, i) => { const a = o.a + i * 2 * Math.PI / n, z = Math.sin(a); gsap.set(e, { x: S.cx + Math.cos(a) * Math.min(R * 1.3, S.W * .36), y: S.cy + z * R * .45, scale: .75 + .35 * (z + 1) / 2, opacity: .45 + .55 * (z + 1) / 2, zIndex: Math.round(z * 10) + 10 }); });
+  tl.from(hub, { scale: 0, ease: 'back.out(2)' }, 0).fromTo(o, { a: 0 }, { a: Math.PI * 1.2, duration: 4, ease: 'none', onUpdate: upd, immediateRender: true }, 0).from(els, { opacity: 0, duration: .4, stagger: .06 }, .2);
+  upd();
+});
+// ================= D 结构和转场（16–20）
+MS.def('flow-nodes', { n: 16, name: '流程节点点亮', en: 'Flow Nodes', group: '结构和转场', use: '步骤 · 工作流', sfx: 'pop × 节点', slots: { steps: ['找一件事', '写清流程', '人审核', '复制'] } }, (S, c, tl) => {
+  const u = U(S), n = c.steps.length, V = S.V, gap = V ? 230 * u : 420 * u, xs = V ? c.steps.map(() => S.cx) : S.row(n, gap), ys = V ? S.col(n, gap) : c.steps.map(() => S.cy);
+  const ln = S.el('line', { w: V ? 8 * u : gap * (n - 1), h: V ? gap * (n - 1) : 8 * u }), lit = S.el('line', { cls: 'hi', w: V ? 8 * u : gap * (n - 1), h: V ? gap * (n - 1) : 8 * u, origin: V ? '50% 0%' : '0% 50%' });
+  tl.from(ln, { opacity: 0 }, 0).fromTo(lit, V ? { scaleY: 0 } : { scaleX: 0 }, Object.assign(V ? { scaleY: 1 } : { scaleX: 1 }, { duration: 2.6, ease: 'none' }), .5);
+  c.steps.forEach((s, i) => { const ch = S.chip(`${i + 1}  ${s}`, { x: xs[i], y: ys[i], fs: 36 * u, h: 90 * u }); const t = .5 + 2.6 * i / (n - 1); const hh = S.hiOf(ch); tl.from(ch, { opacity: 0, duration: .3 }, .1 + i * .08).to(hh, { opacity: 1, duration: .12 }, t).fromTo([ch, hh], { scale: 1.25 }, { scale: 1, duration: .35, ease: 'back.out(3)', immediateRender: false }, t); });
+});
+MS.def('spotlight', { n: 17, name: '聚光锁定', en: 'Spotlight', group: '结构和转场', use: '网页 · 截图', sfx: 'hum + click', slots: { rows: 7, pick: 4 } }, (S, c, tl) => {
+  const u = U(S), w = (S.V ? 940 : 1400) * u, rh = 90 * u, page = S.el('card', { w, h: rh * c.rows + 80 * u, bars: false });
+  const rows = Array.from({ length: c.rows }, (_, i) => S.el('card', { parent: page, w: w - 80 * u, h: rh - 18 * u, x: w / 2, y: 40 * u + rh * (i + .5), bars: 2, cls: i === c.pick ? 'hi' : '' }));
+  const dim = S.el(null, { w: S.W, h: S.H, css: { background: 'rgba(0,0,0,.62)', maskImage: `radial-gradient(ellipse ${(S.V ? 520 : 760) * u}px ${110 * u}px at var(--sx) var(--sy),transparent 70%,#000 100%)`, WebkitMaskImage: `radial-gradient(ellipse ${(S.V ? 520 : 760) * u}px ${110 * u}px at var(--sx) var(--sy),transparent 70%,#000 100%)` } });
+  const top = S.cy - (rh * c.rows + 80 * u) / 2, stops = [[.3, 1], [.7, 3], [.45, 6], [.5, c.pick]];
+  tl.from(page, { opacity: 0, scale: .96 }, 0).set(dim, { '--sx': S.W * .3 + 'px', '--sy': top + 40 * u + rh * 1.5 + 'px' }, 0).from(dim, { opacity: 0, duration: .4 }, .3);
+  stops.forEach(([fx, r], i) => tl.to(dim, { '--sx': S.cx - w / 2 + w * fx + 'px', '--sy': top + 40 * u + rh * (r + .5) + 'px', duration: .55, ease: 'power2.inOut' }, .6 + i * .55));
+  tl.to(rows[c.pick], { scale: 1.06, z: 40, duration: .4, ease: 'back.out(2)' }, 2.9);
+});
+MS.def('island-morph', { n: 18, name: '灵动岛变形', en: 'Island Morph', group: '结构和转场', use: '信息切换', sfx: 'glass select', slots: { states: ['录音中', '正在生成 · 3 / 5', '完成 · 已保存'] } }, (S, c, tl) => {
+  const u = U(S), pill = S.el('card', { w: 220 * u, h: 76 * u, bars: false, css: { borderRadius: 60 * u + 'px' } }), tx = S.title('', { fs: 40 * u, z: 3, cls: 'oc' });
+  const sizes = [[460, 96], [760, 220], [520, 110]];
+  c.states.forEach((s, i) => { const t = .3 + i * 1.1, [w, h] = sizes[i % 3]; tl.to(tx, { opacity: 0, duration: .15 }, t).to(pill, { width: w * u, height: h * u, borderRadius: (i === 1 ? 40 : 60) * u, duration: .5, ease: 'back.out(1.6)' }, t).call(() => { tx.textContent = s; }, null, t + .16).to(tx, { opacity: 1, duration: .2 }, t + .2); });
+  tl.set(tx, { opacity: 0 }, 0);
+});
+MS.def('mask-reveal', { n: 19, name: '遮罩转场', en: 'Mask Reveal', group: '结构和转场', use: '有设计感的转场', sfx: 'swoosh', slots: { title: '下一个画面' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('ph', { w: S.W, h: S.H }), B = S.el('card', { cls: 'hi', w: S.W, h: S.H, bars: false, css: { borderRadius: 0, clipPath: 'circle(0% at 50% 50%)' } }), bt = S.title(c.title, { fs: 110 * u, cls: 'oc', css: { opacity: 0 } });
+  const ring = S.el('ring', { cls: 'hi', w: 260 * u, h: 260 * u });
+  tl.from(ring, { scale: 0, ease: 'back.out(2)' }, .3).to(B, { clipPath: 'circle(8% at 50% 50%)', duration: .4 }, .9).to(B, { clipPath: 'circle(75% at 50% 50%)', duration: .8, ease: 'power3.inOut' }, 1.6).to(ring, { scale: 12, opacity: 0, duration: .8, ease: 'power3.in' }, 1.6).to(bt, { opacity: 1, duration: .4 }, 2.2).from(bt, { scale: .8, duration: .6 }, 2.2);
+});
+MS.def('focus-pull', { n: 20, name: '焦点转移', en: 'Focus Pull', group: '结构和转场', use: '引导视线', sfx: 'soft rise', slots: { a: '前景', b: '后景' } }, (S, c, tl) => {
+  const u = U(S), bk = S.el('card', { w: 1000 * u, h: 600 * u, y: S.cy - 60 * u, bars: 4, set: { scale: .9 } }), bt = S.title(c.b, { y: S.cy - 60 * u, fs: 80 * u, cls: 'oc' });
+  const fr = S.el('card', { cls: 'hi', w: 560 * u, h: 320 * u, x: S.cx + (S.V ? 0 : 380) * u, y: S.cy + (S.V ? 380 : 200) * u, bars: false }), ft = S.title(c.a, { x: S.cx + (S.V ? 0 : 380) * u, y: S.cy + (S.V ? 380 : 200) * u, fs: 64 * u, cls: 'oc' });
+  tl.set([bk, bt], { filter: 'blur(9px)', opacity: .6 }, 0).from([fr, ft], { opacity: 0, y: '+=40' }, .1).to([fr, ft], { filter: 'blur(9px)', opacity: .5, duration: .6 }, 1.8).to([bk, bt], { filter: 'blur(0px)', opacity: 1, duration: .6 }, 1.8).to([bk, bt], { scale: 1, duration: .8 }, 1.8);
+});
+
+/* 扩展动态 21–60（同样只写几何与时间） */
+// ================= A 文字（21–28）
+MS.def('decode', { n: 21, name: '解码乱码', en: 'Decode', group: '文字', use: '真相 · AI 生成', sfx: '数据滴答 + 定格 click', slots: { text: '没有 AI 味的动效' } }, (S, c, tl) => {
+  const u = U(S), chars = Array.from(c.text), fs = 110 * u, pool = '01#%&@ABCDEFXYZ<>/\\=+*', xs = S.row(chars.length, fs * 1.02);
+  chars.forEach((ch, i) => { const e = S.title(ch, { fs, x: xs[i] }); const o = { k: 0 }; const end = .5 + i * .09 + .6;
+    tl.fromTo(o, { k: 0 }, { k: 1, duration: end, ease: 'none', onUpdate: () => { e.textContent = o.k >= 1 ? ch : pool[Math.floor((o.k * 97 + i * 13) * 7) % pool.length]; e.classList.toggle('m-hi', o.k < 1); } }, 0); });
+  const ul = S.el('line', { cls: 'hi', w: chars.length * fs, h: 6 * u, y: S.cy + 90 * u, origin: '0% 50%' }); tl.from(ul, { scaleX: 0, duration: .5 }, 1.8);
+});
+MS.def('shatter-assemble', { n: 22, name: '文字碎裂聚合', en: 'Shatter & Assemble', group: '文字', use: '推翻旧观点', sfx: 'shatter + whoosh', slots: { a: '流量为王', b: '留存为王' } }, (S, c, tl) => {
+  const u = U(S), fs = 130 * u, A = Array.from(c.a), B = Array.from(c.b), xa = S.row(A.length, fs), xb = S.row(B.length, fs);
+  const ea = A.map((ch, i) => S.title(ch, { fs, x: xa[i] })), eb = B.map((ch, i) => S.title(ch, { fs, x: xb[i], cls: 'm-hi' }));
+  const r = S.rand; tl.from(ea, { opacity: 0, y: '+=30', stagger: .05, duration: .4 }, 0);
+  ea.forEach(e => tl.to(e, { x: '+=' + (r() - .5) * 900 * u, y: '+=' + (r() - .5) * 600 * u, rotation: (r() - .5) * 180, opacity: 0, filter: 'blur(6px)', duration: .7, ease: 'power3.in' }, 1.3));
+  eb.forEach(e => tl.from(e, { x: '+=' + (r() - .5) * 900 * u, y: '+=' + (r() - .5) * 600 * u, rotation: (r() - .5) * 180, opacity: 0, filter: 'blur(6px)', duration: .8, ease: 'power3.out' }, 2.0));
+});
+MS.def('flip-3d-title', { n: 23, name: '立体字翻转', en: '3D Title Flip', group: '文字', use: '换词 · 换主题', sfx: '低频 thud', slots: { a: '以前靠人', b: '现在靠 AI' } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 1800 * u + 'px'; const w = (S.V ? 900 : 1100) * u, h = 220 * u;
+  const f = S.el('card', { w, h, bars: false }), b = S.el('card', { cls: 'hi', w, h, bars: false });
+  S.title(c.a, { parent: f, x: w / 2, y: h / 2, fs: 110 * u }); S.title(c.b, { parent: b, x: w / 2, y: h / 2, fs: 110 * u });
+  gsap.set(f, { transformOrigin: `50% 50% ${-h / 2}px` }); gsap.set(b, { transformOrigin: `50% 50% ${-h / 2}px`, rotationX: -90 });
+  tl.from(f, { opacity: 0, y: '+=60' }, .1).to(f, { rotationX: 90, duration: .8, ease: 'back.inOut(1.2)' }, 1.6).to(b, { rotationX: 0, duration: .8, ease: 'back.inOut(1.2)' }, 1.6);
+});
+MS.def('weight-morph', { n: 24, name: '字重形变', en: 'Weight Morph', group: '文字', use: '升级 · 加强', sfx: 'rise', slots: { text: '从能用到好用' } }, (S, c, tl) => {
+  const u = U(S), e = S.title(c.text, { fs: 140 * u, css: { fontWeight: 200, letterSpacing: '.3em' } }), ul = S.el('line', { cls: 'hi', w: 900 * u, h: 8 * u, y: S.cy + 110 * u, origin: '0% 50%' });
+  tl.from(e, { opacity: 0 }, 0).to(e, { fontWeight: 900, letterSpacing: '0em', skewX: -8, duration: 1.4, ease: 'power2.inOut' }, .8).from(ul, { scaleX: 0, duration: .5 }, 2.1).to(e, { color: 'var(--accent)', duration: .3 }, 2.2);
+});
+MS.def('text-path', { n: 25, name: '文字沿路径', en: 'Text on Path', group: '文字', use: '路线 · 流程', sfx: '轻 whoosh', slots: { text: '询盘 → 背调 → 开发信 → 成交 → 复购' } }, (S, c, tl) => {
+  const u = U(S), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); svg.style.cssText = `position:absolute;inset:0;width:${S.W}px;height:${S.H}px;overflow:visible`; S.root.appendChild(svg);
+  const d = S.V ? `M${S.W * .1},${S.H * .3} C${S.W * .9},${S.H * .35} ${S.W * .1},${S.H * .65} ${S.W * .9},${S.H * .72}` : `M${S.W * .06},${S.H * .62} C${S.W * .3},${S.H * .2} ${S.W * .6},${S.H * .9} ${S.W * .94},${S.H * .38}`;
+  svg.innerHTML = `<path id="tp" d="${d}" fill="none" stroke="var(--line)" stroke-width="${4 * u}" pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1"/><text font-size="${54 * u}" font-weight="800" fill="var(--fg)" style="font-family:var(--font-title)"><textPath href="#tp" startOffset="100%">${c.text}</textPath></text>`;
+  const p = svg.querySelector('path'), tp = svg.querySelector('textPath');
+  tl.to(p, { strokeDashoffset: 0, duration: 1.2, ease: 'power2.inOut' }, .2).fromTo(tp, { attr: { startOffset: '100%' } }, { attr: { startOffset: '2%' }, duration: 2.6, ease: 'power2.out' }, .6);
+});
+MS.def('highlighter', { n: 26, name: '手绘荧光笔', en: 'Highlighter', group: '文字', use: '标重点句', sfx: '马克笔摩擦', slots: { lines: ['AI 负责整理、分析和准备', '你负责建立信任', '和客户真正聊起来'], pick: 1 } }, (S, c, tl) => {
+  const u = U(S), ys = S.col(c.lines.length, 130 * u);
+  c.lines.forEach((t, i) => { const e = S.title(t, { y: ys[i], fs: 70 * u, z: 2 }); tl.from(e, { opacity: 0, x: '-=30' }, .2 + i * .15);
+    if (i === c.pick) { const m = S.el('mark', { w: t.length * 72 * u + 40 * u, h: 64 * u, y: ys[i] + 8 * u, origin: '0% 50%', z: 1 }); tl.from(m, { scaleX: 0, duration: .6, ease: 'power2.inOut' }, 1.4);
+      const ring = S.el('ring', { cls: 'hi', w: t.length * 72 * u + 120 * u, h: 140 * u, y: ys[i] }); tl.from(ring, { scale: .6, opacity: 0, rotation: -6, duration: .5, ease: 'back.out(2)' }, 2.2); } });
+});
+MS.def('comment-flood', { n: 27, name: '评论瀑布', en: 'Comment Flood', group: '文字', use: '用户反馈', sfx: '消息提示音串', slots: { items: ['求链接', '已收藏', '学到了', '这个怎么装？', '太实用了', '马上试', '求教程', '已关注'], pick: '这个怎么装？' } }, (S, c, tl) => {
+  const u = U(S), r = S.rand, n = 18;
+  for (let i = 0; i < n; i++) { const t = c.items[i % c.items.length], y = S.H * (.12 + .76 * ((i * 37) % n) / n), e = S.chip(t, { fs: 32 * u, h: 64 * u, x: S.W + 300 * u, y });
+    tl.to(e, { x: -300 * u, duration: 2.4 + r() * 1.2, ease: 'none' }, (i * .12) % 1.6); }
+  const k = S.el('card', { cls: 'hi', w: 760 * u, h: 180 * u, bars: false, z: 9 }); S.title(c.pick, { parent: k, x: 380 * u, y: 90 * u, fs: 64 * u });
+  tl.from(k, { scale: .5, opacity: 0, ease: 'back.out(2)' }, 2.6);
+});
+MS.def('giant-text-through', { n: 28, name: '大字穿镜', en: 'Giant Text Fly-through', group: '文字', use: '章节开场', sfx: 'whoosh + boom', slots: { text: '第二部分', next: '下一章' } }, (S, c, tl) => {
+  const u = U(S), e = S.title(c.text, { fs: 220 * u }), n = S.title(c.next, { fs: 100 * u, cls: 'm-hi' });
+  tl.fromTo(e, { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .8, ease: 'power3.out' }, .1).to(e, { scale: 14, opacity: 0, duration: .8, ease: 'power3.in' }, 1.6).from(n, { scale: 1.6, opacity: 0, filter: 'blur(10px)', duration: .6 }, 2.2);
+});
+// ================= B 数据（29–36）
+MS.def('bar-grow', { n: 29, name: '柱状图生长', en: 'Bar Grow', group: '数据', use: '多家对比', sfx: '递增 tick', slots: { labels: ['Codex', 'Claude Code', 'OpenCode', 'Copilot', 'Gemini'], values: [11347, 6896, 1534, 756, 215], pick: 1, note: '2026 年 11 月 npm 下载量（万）' } }, (S, c, tl) => {
+  const u = U(S), n = c.values.length, bw = (S.V ? 120 : 150) * u, xs = S.row(n, bw + 50 * u), base = S.cy + 280 * u, maxH = (S.V ? 760 : 560) * u, mx = Math.max(...c.values);
+  S.el('line', { w: (bw + 50 * u) * n, h: 4 * u, y: base });
+  if (c.note) tl.from(S.label(c.note, { fs: 28 * u, y: base + 100 * u }), { opacity: 0 }, .3);
+  c.values.forEach((v, i) => { const h = maxH * v / mx, b = S.el('card', { cls: i === c.pick ? 'hi' : '', w: bw, h, x: xs[i], y: base - h / 2, bars: false, origin: '50% 100%' });
+    const o = { v: 0 }, lb = S.num('0', { x: xs[i], y: base - h - 50 * u, fs: 56 * u }), nm = S.label(c.labels[i], { x: xs[i], y: base + 40 * u, fs: 32 * u });
+    tl.from(b, { scaleY: 0, duration: 1, ease: 'power3.out' }, .3 + i * .12).fromTo(lb, { y: base - 50 * u }, { y: base - h - 50 * u, duration: 1, ease: 'power3.out' }, .3 + i * .12)
+      .to(o, { v, duration: 1, ease: 'power3.out', onUpdate: () => lb.textContent = Math.round(o.v) }, .3 + i * .12).from(nm, { opacity: 0 }, .3); });
+});
+MS.def('donut-split', { n: 30, name: '环形图切分', en: 'Donut Split', group: '数据', use: '占比 · 结构', sfx: 'pop', slots: { parts: [['Codex', 54.5], ['Claude Code', 33.1], ['其他', 12.4]] } }, (S, c, tl) => {
+  const u = U(S), R = 260 * u, cx = S.V ? S.cx : S.cx - 280 * u, cy = S.V ? S.cy - 250 * u : S.cy, ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', S.W); svg.setAttribute('height', S.H); svg.style.cssText = 'position:absolute;left:0;top:0'; S.root.appendChild(svg);
+  let acc = 0; const cols = ['var(--accent)', 'var(--line)', 'var(--dot)'];
+  c.parts.forEach(([nm, v], i) => { const p = document.createElementNS(ns, 'circle'); p.setAttribute('cx', cx); p.setAttribute('cy', cy); p.setAttribute('r', R); p.setAttribute('fill', 'none'); p.setAttribute('stroke', cols[i % 3]); p.setAttribute('stroke-width', 90 * u); p.setAttribute('pathLength', 100);
+    p.style.strokeDasharray = `0 100`; p.style.transform = `rotate(${-90 + acc * 3.6}deg)`; p.style.transformOrigin = `${cx}px ${cy}px`; svg.appendChild(p);
+    tl.to(p, { strokeDasharray: `${v - .8} 100`, duration: .8, ease: 'power2.out' }, .3 + i * .35);
+    const lx = S.V ? S.cx : S.cx + 300 * u, ly = (S.V ? S.cy + 220 * u : S.cy - 120 * u) + i * 110 * u, ch = S.chip(`${nm}  ${v}%`, { cls: i === 0 ? 'hi' : '', x: lx, y: ly, fs: 36 * u });
+    tl.from(ch, { opacity: 0, x: '+=40' }, .5 + i * .35); acc += v; });
+});
+MS.def('globe-flylines', { n: 31, name: '点阵地球飞线', en: 'Dot Globe', group: '数据', use: '出海 · 全球化', sfx: '深空 drone', slots: { title: '全球 37 个国家' } }, (S, c, tl) => {
+  const u = U(S), R = (S.V ? 380 : 340) * u, pts = [], N = 260;
+  for (let i = 0; i < N; i++) { const y = 1 - 2 * (i + .5) / N, r = Math.sqrt(1 - y * y), th = i * 2.399963; pts.push([Math.cos(th) * r, y, Math.sin(th) * r, S.el('dot', { w: 8 * u, h: 8 * u, cls: i % 23 === 0 ? 'hi' : '' })]); }
+  const ring = S.el('ring', { w: R * 2.05, h: R * 2.05 }), t = S.title(c.title, { y: S.cy + R + 110 * u, fs: 64 * u });
+  const o = { a: 0 }, up = () => pts.forEach(([x, y, z, e]) => { const ca = Math.cos(o.a), sa = Math.sin(o.a), X = x * ca + z * sa, Z = -x * sa + z * ca; gsap.set(e, { x: S.cx + X * R, y: S.cy + y * R, opacity: Z > 0 ? .95 : .18, scale: Z > 0 ? 1.2 : .7 }); });
+  tl.fromTo(o, { a: 0 }, { a: Math.PI * 1.1, duration: 4.5, ease: 'none', onUpdate: up }, 0).from(ring, { scale: .8, opacity: 0 }, .2).from(t, { opacity: 0, y: '+=30' }, 1);
+  up();
+});
+MS.def('sankey', { n: 32, name: '桑基流动', en: 'Sankey Flow', group: '数据', use: '漏斗 · 渠道去向', sfx: '流水 swoosh', slots: { from: ['短视频', '直播', '私域'], to: ['首单', '复购'] } }, (S, c, tl) => {
+  const u = U(S), ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'); svg.setAttribute('width', S.W); svg.setAttribute('height', S.H); svg.style.cssText = 'position:absolute;left:0;top:0'; S.root.appendChild(svg);
+  const lx = S.cx - (S.V ? 330 : 560) * u, rx = S.cx + (S.V ? 330 : 560) * u, ly = S.col(c.from.length, 200 * u), ry = S.col(c.to.length, 260 * u), ws = [70, 50, 34];
+  c.from.forEach((t, i) => { S.chip(t, { x: lx - 40 * u, y: ly[i], fs: 34 * u });
+    c.to.forEach((t2, j) => { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', `M${lx + 60 * u},${ly[i]} C${S.cx},${ly[i]} ${S.cx},${ry[j]} ${rx - 60 * u},${ry[j]}`); p.setAttribute('fill', 'none'); p.setAttribute('stroke', j === 0 ? 'var(--accent)' : 'var(--line)'); p.setAttribute('stroke-opacity', .55); p.setAttribute('stroke-width', ws[i] * u * (j ? .5 : 1)); p.setAttribute('pathLength', 1); p.style.strokeDasharray = 1; p.style.strokeDashoffset = 1; svg.appendChild(p);
+      tl.to(p, { strokeDashoffset: 0, duration: 1.1, ease: 'power2.inOut' }, .5 + i * .2 + j * .1); }); });
+  c.to.forEach((t, j) => { const e = S.chip(t, { cls: j === 0 ? 'hi' : '', x: rx + 40 * u, y: ry[j], fs: 38 * u, h: 90 * u }); tl.from(e, { opacity: 0, scale: .7, ease: 'back.out(2)' }, 1.6 + j * .15); });
+});
+MS.def('heat-grid', { n: 33, name: '热力格点亮', en: 'Heat Grid', group: '数据', use: '活跃度 · 打卡', sfx: 'connect 串音', slots: { title: 'Claude Code 每日下载热度（npm）', values: [0.39, 0.31, 0.34, 0.39, 0.34, 0.2, 0.31, 0.37, 0.42, 0.42, 0.56, 0.34, 0.19, 0.36, 0.36, 0.39, 0.27, 0.32, 0.26, 0.21, 0.4, 0.38, 0.47, 0.42, 0.39, 0.18, 0.14, 0.29, 0.41, 0.42, 0.39, 0.45, 0.29, 0.17, 0.32, 0.45, 0.47, 0.44, 0.32, 0.28, 0.14, 0.24, 0.49, 0.43, 0.37, 0.48, 0.29, 0.25, 0.35, 0.38, 0.39, 0.34, 0.38, 0.31, 0.21, 0.33, 0.41, 0.43, 0.42, 0.37, 0.18, 0.17, 0.3, 0.6, 0.45, 0.46, 0.67, 0.54, 0.33, 0.82, 0.92, 0.99, 0.97, 0.76, 0.33, 0.28, 0.7, 0.89, 0.88, 0.95, 0.78, 0.43, 0.37, 0.75, 1.0, 0.73, 0.86, 0.77, 0.25, 0.2, 0.61, 0.76, 0.7, 0.66, 0.61, 0.25, 0.33, 0.36, 0.54, 0.69, 0.63, 0.52, 0.32, 0.24, 0.5, 0.63, 0.5, 0.57, 0.56, 0.28, 0.19, 0.38, 0.46, 0.61, 0.62, 0.45, 0.22, 0.19, 0.54, 0.58, 0.64, 0.58, 0.44, 0.29, 0.2, 0.5, 0.69, 0.58, 0.7, 0.55, 0.24, 0.2, 0.37, 0.5, 0.0, 0.62, 0.54, 0.24, 0.28, 0.0, 0.0, 0.73, 0.55, 0.43, 0.27, 0.21, 0.46, 0.5, 0.43, 0.38, 0.49, 0.34, 0.26, 0.38, 0.53, 0.57, 0.45, 0.63, 0.3, 0.28, 0.64, 0.77, 0.53, 0.66, 0.73, 0.29, 0.26, 0.79, 0.92, 0.8, 0.99, 0.82, 0.33, 0.25, 0.46, 0.45, 0.53, 0.36, 0.32, 0.24, 0.25, 0.45] } }, (S, c, tl) => {
+  const u = U(S), cols = S.V ? 12 : 26, rows = 7, g = (S.V ? 70 : 56) * u, pos = S.grid(cols * rows, cols, g, g, 40 * u), r = S.rand;
+  const t = S.title(c.title, { y: S.cy - rows * g / 2 - 60 * u, fs: 56 * u }); tl.from(t, { opacity: 0 }, 0);
+  const vals = c.values || [], off = Math.max(0, vals.length - pos.length);
+  pos.forEach((p, i) => { const lv = vals.length ? (vals[off + i] ?? 0) : r(), e = S.el(lv > .72 ? 'card' : 'dot', { cls: lv > .88 ? 'hi' : '', w: g * .78, h: g * .78, x: p.x, y: p.y, bars: false, css: { borderRadius: 8 * u + 'px', opacity: .3 + lv * .7 } });
+    tl.from(e, { scale: 0, duration: .25, ease: 'back.out(3)' }, .3 + (i % cols) * .07 + Math.floor(i / cols) * .02); });
+});
+MS.def('split-flap', { n: 34, name: '翻牌看板', en: 'Split Flap', group: '数据', use: '数字 · 时刻表', sfx: '机械翻牌', slots: { text: '月下载 6896万' } }, (S, c, tl) => {
+  const u = U(S), ch = Array.from(c.text), fs = (S.V ? 96 : 130) * u, cw = fs * .82, xs = S.row(ch.length, cw + 10 * u), pool = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+  ch.forEach((x, i) => { const box = S.el('card', { w: cw, h: fs * 1.3, x: xs[i], y: S.cy, bars: false }); const t = S.el('num', { parent: box, text: ' ', fs, x: cw / 2, y: fs * .65, cls: 'oc' });
+    S.el('line', { parent: box, w: cw, h: 2 * u, x: cw / 2, y: fs * .65, css: { opacity: .6 } });
+    const o = { k: 0 }; tl.fromTo(o, { k: 0 }, { k: 1, duration: .6 + i * .12, ease: 'none', onUpdate: () => { t.textContent = o.k >= 1 ? x : pool[Math.floor(o.k * 40 + i * 3) % pool.length]; } }, .3)
+      .fromTo(box, { rotationX: -60 }, { rotationX: 0, duration: .3, ease: 'back.out(2)' }, .9 + i * .12); });
+});
+MS.def('number-burst', { n: 35, name: '数字爆破', en: 'Number Burst', group: '数据', use: '暴涨', sfx: 'impact + 粒子', slots: { a: '2160万', b: '6896万' } }, (S, c, tl) => {
+  const u = U(S), A = S.num(c.a, { fs: 220 * u, css: { color: 'var(--fg)' } }), B = S.num(c.b, { fs: 260 * u }), r = S.rand;
+  tl.from(A, { scale: .6, opacity: 0 }, .1).to(A, { scale: 1.5, duration: .6, ease: 'power2.in' }, .9).to(A, { opacity: 0, duration: .1 }, 1.5);
+  for (let i = 0; i < 36; i++) { const d = S.el('dot', { cls: i % 3 ? '' : 'hi', w: (8 + r() * 14) * u, h: (8 + r() * 14) * u }); const a = r() * 6.283, R = (300 + r() * 500) * u;
+    tl.fromTo(d, { opacity: 0, x: S.cx, y: S.cy }, { opacity: 1, x: S.cx + Math.cos(a) * R, y: S.cy + Math.sin(a) * R, duration: .9, ease: 'power3.out' }, 1.5).to(d, { opacity: 0, duration: .5 }, 2.2); }
+  tl.from(B, { scale: 2.2, opacity: 0, filter: 'blur(10px)', duration: .6, ease: 'power3.out' }, 1.7);
+});
+MS.def('dashboard-alarm', { n: 36, name: '仪表盘报警', en: 'Dashboard Alarm', group: '数据', use: '风险 · 预警', sfx: 'alarm 短音', slots: { items: [['在线', '1,200'], ['点击率', '12.4%'], ['GPM', '988'], ['ROI', '1.70']], alarm: 3 } }, (S, c, tl) => {
+  const u = U(S), n = c.items.length, cols = S.V ? 2 : 4, cw = (S.V ? 440 : 380) * u, ch = 260 * u, pos = S.grid(n, cols, cw + 30 * u, ch + 30 * u);
+  c.items.forEach(([k, v], i) => { const box = S.el('card', { w: cw, h: ch, x: pos[i].x, y: pos[i].y, bars: false }); S.label(k, { parent: box, x: cw / 2, y: 60 * u, fs: 32 * u, cls: 'oc' }); const n_ = S.num(v, { parent: box, x: cw / 2, y: 150 * u, fs: 90 * u });
+    tl.from(box, { opacity: 0, y: '+=40' }, .1 + i * .1).to(n_, { opacity: .5, duration: .1, repeat: 5, yoyo: true }, .8 + i * .05);
+    if (i === c.alarm) { const al = S.el('card', { cls: 'hi', w: cw + 16 * u, h: ch + 16 * u, x: pos[i].x, y: pos[i].y, bars: false, css: { background: 'transparent', borderColor: '#ff4d3d', borderWidth: 5 * u + 'px' } });
+      tl.from(al, { opacity: 0, duration: .1 }, 2.2).to(al, { opacity: .2, duration: .25, repeat: 5, yoyo: true }, 2.3).to(n_, { color: '#ff4d3d', duration: .1 }, 2.2); } });
+});
+// ================= C 镜头与空间（37–48）
+MS.def('dolly-zoom', { n: 37, name: '希区柯克变焦', en: 'Dolly Zoom', group: '镜头与空间', use: '震惊 · 反转', sfx: 'riser + hit', slots: { title: '其实问题不在流量' } }, (S, c, tl) => {
+  const u = U(S), bg = Array.from({ length: 16 }, (_, i) => S.el('ph', { w: 300 * u, h: 300 * u, x: S.cx + ((i % 4) - 1.5) * 340 * u, y: S.cy + (Math.floor(i / 4) - 1.5) * 340 * u }));
+  const fg = S.el('card', { cls: 'hi', w: 900 * u, h: 220 * u, bars: false, z: 5 }), t = S.title(c.title, { fs: 72 * u, z: 6, cls: 'oc' });
+  tl.from([fg, t], { opacity: 0 }, 0).fromTo(bg, { scale: 1 }, { scale: .35, duration: 2.6, ease: 'power2.inOut' }, .6).fromTo(S.root, { scale: 1 }, { scale: 1.25, duration: 2.6, ease: 'power2.inOut' }, .6).fromTo([fg, t], { scale: 1 }, { scale: .8, duration: 2.6, ease: 'power2.inOut' }, .6);
+});
+MS.def('orbit-card', { n: 38, name: '环绕运镜', en: 'Orbit Camera', group: '镜头与空间', use: '展示产品 · 界面', sfx: 'orbit whoosh', slots: { title: '产品界面' } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 2200 * u + 'px'; const w = (S.V ? 760 : 1100) * u, h = w * .62;
+  const k = S.el('card', { cls: 'hi', w, h, bars: 4 }), t = S.title(c.title, { fs: 60 * u, y: S.cy + h / 2 + 90 * u });
+  tl.fromTo(k, { rotationY: -55, rotationX: 10, z: -200 }, { rotationY: 40, rotationX: 4, z: 0, duration: 4, ease: 'sine.inOut' }, 0).from(t, { opacity: 0 }, .8);
+});
+MS.def('infinite-zoom', { n: 39, name: '无限缩放', en: 'Infinite Zoom', group: '镜头与空间', use: '宏观到细节', sfx: '持续 riser', slots: { levels: ['行业', '公司', '部门', '岗位', '一件事'] } }, (S, c, tl) => {
+  const u = U(S), n = c.levels.length, wrap = S.el(null, { w: 1, h: 1 });
+  c.levels.forEach((t, i) => { const s = Math.pow(.28, i), w = 1500 * u * s, h = 860 * u * s; S.el('card', { parent: wrap, cls: i === n - 1 ? 'hi' : '', w, h, x: 0, y: 0, bars: false, css: { borderWidth: Math.max(1, 3 * s) * u + 'px' } }); S.label(t, { parent: wrap, x: 0, y: -h / 2 + 60 * u * s, fs: 44 * u * s }); });
+  tl.fromTo(wrap, { scale: 1 }, { scale: Math.pow(1 / .28, n - 1) * .9, duration: 4, ease: 'power1.in' }, 0);
+});
+MS.def('ground-drop', { n: 40, name: '落地投影', en: 'Ground Drop', group: '镜头与空间', use: '产品 · 卡片登场', sfx: '落地 thud', slots: { count: 3 } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 1600 * u + 'px'; const floor = S.el('card', { w: S.W * 1.6, h: S.H, y: S.cy + 420 * u, bars: false, set: { rotationX: 75 }, css: { opacity: .6, background: 'repeating-linear-gradient(90deg,var(--line) 0 2px,transparent 2px 120px),repeating-linear-gradient(0deg,var(--line) 0 2px,transparent 2px 120px)' } });
+  const xs = S.row(c.count, (S.V ? 300 : 460) * u);
+  xs.forEach((x, i) => { const sh = S.el('glow', { w: 380 * u, h: 80 * u, x, y: S.cy + 230 * u }), k = S.el('card', { cls: i === 1 ? 'hi' : '', w: 340 * u, h: 420 * u, x, y: S.cy - 20 * u, bars: 3 });
+    tl.fromTo(k, { y: S.cy - 900 * u, rotation: (i - 1) * 10 }, { y: S.cy - 20 * u, rotation: 0, duration: .7, ease: 'bounce.out' }, .3 + i * .35).fromTo(sh, { scale: .2, opacity: 0 }, { scale: 1, opacity: 1, duration: .6 }, .3 + i * .35); });
+});
+MS.def('mirror-stage', { n: 41, name: '镜面倒影', en: 'Mirror Stage', group: '镜头与空间', use: '展台 · 质感', sfx: '无', slots: { title: '新品发布' } }, (S, c, tl) => {
+  const u = U(S), w = 760 * u, h = 460 * u, k = S.el('card', { cls: 'hi', w, h, y: S.cy - 120 * u, bars: false }), t = S.title(c.title, { parent: k, x: w / 2, y: h / 2, fs: 80 * u });
+  const m = S.el('card', { cls: 'hi', w, h, y: S.cy - 120 * u + h + 10 * u, bars: false, set: { scaleY: -1 }, css: { opacity: .25, maskImage: 'linear-gradient(0deg,#000,transparent 60%)', WebkitMaskImage: 'linear-gradient(0deg,#000,transparent 60%)' } });
+  S.title(c.title, { parent: m, x: w / 2, y: h / 2, fs: 80 * u });
+  tl.from([k, m], { opacity: 0, y: '+=40', duration: .8 }, .2).to([k], { rotationY: 12, duration: 3, ease: 'sine.inOut' }, .8).to([m], { rotationY: 12, duration: 3, ease: 'sine.inOut' }, .8);
+});
+MS.def('page-curl', { n: 42, name: '翻书卷页', en: 'Page Turn', group: '镜头与空间', use: '教程步骤', sfx: '翻页纸声', slots: { pages: ['第一步', '第二步', '第三步'] } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 2400 * u + 'px'; const w = (S.V ? 800 : 900) * u, h = (S.V ? 1100 : 620) * u;
+  const ps = c.pages.slice().reverse().map((t, i) => { const p = S.el('card', { cls: i === 0 ? 'hi' : '', w, h, bars: false, origin: '0% 50%', css: { backfaceVisibility: 'hidden' } }); S.title(t, { parent: p, x: w / 2, y: h / 2, fs: 90 * u }); return p; }).reverse();
+  ps.forEach((p, i) => { if (i < ps.length - 1) tl.to(p, { rotationY: -160, opacity: 0, duration: .9, ease: 'power2.inOut' }, 1 + i * 1.1); });
+});
+MS.def('cube-turn', { n: 43, name: '立方体转场', en: 'Cube Turn', group: '镜头与空间', use: '切换话题', sfx: '机械 swoosh', slots: { a: '上一个话题', b: '下一个话题' } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 2600 * u + 'px'; const w = (S.V ? 900 : 1300) * u, h = (S.V ? 1200 : 740) * u;
+  const cube = S.el(null, { w, h, css: { transformStyle: 'preserve-3d' } });
+  const A = S.el('card', { parent: cube, w, h, x: w / 2, y: h / 2, bars: false, set: { z: w / 2 } }), B = S.el('card', { parent: cube, cls: 'hi', w, h, x: w, y: h / 2, bars: false, set: { rotationY: 90, z: 0 } }); S.title(c.a, { parent: A, x: w / 2, y: h / 2, fs: 90 * u }); S.title(c.b, { parent: B, x: w / 2, y: h / 2, fs: 90 * u });
+  gsap.set(cube, { z: -w / 2 });
+  tl.from(cube, { opacity: 0 }, 0).to(cube, { rotationY: -90, duration: 1, ease: 'power3.inOut' }, 1.5);
+});
+MS.def('split-matrix', { n: 44, name: '分屏矩阵', en: 'Split Matrix', group: '镜头与空间', use: '同时做很多事', sfx: 'glass select 连发', slots: { n: 9 } }, (S, c, tl) => {
+  const u = U(S), k = c.n, cols = Math.round(Math.sqrt(k)), gw = S.W / cols - 20 * u, gh = S.H / Math.ceil(k / cols) - 20 * u, pos = S.grid(k, cols, gw + 20 * u, gh + 20 * u);
+  pos.forEach((p, i) => { const e = S.el(i % 2 ? 'ph' : 'card', { cls: i === 4 ? 'hi' : '', w: gw, h: gh, x: p.x, y: p.y, bars: 3 }); tl.from(e, { scale: 0, opacity: 0, duration: .45, ease: 'back.out(1.6)' }, .2 + ((i * 4) % k) * .08); });
+});
+MS.def('pip-dock', { n: 45, name: '画中画让位', en: 'PiP Dock', group: '镜头与空间', use: '让位给内容', sfx: 'swipe', slots: { title: '内容登场' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }), B = S.el('card', { cls: 'hi', w: S.W * .78, h: S.H * .7, x: S.cx - (S.V ? 0 : 120) * u, y: S.cy + (S.V ? -120 : 0) * u, bars: 5 });
+  const t = S.title(c.title, { fs: 80 * u, x: S.cx - (S.V ? 0 : 120) * u, y: S.cy + (S.V ? -120 : 0) * u, cls: 'oc' });
+  tl.set([B, t], { opacity: 0 }, 0).to(A, { width: 420 * u, height: (S.V ? 560 : 260) * u, x: S.W - 260 * u, y: S.H - (S.V ? 520 : 200) * u, borderRadius: 24 * u, duration: .9, ease: 'power3.inOut' }, 1).to([B, t], { opacity: 1, duration: .5 }, 1.5).from(B, { scale: .9, duration: .6 }, 1.5);
+});
+MS.def('scroll-unroll', { n: 46, name: '卷轴展开', en: 'Scroll Unroll', group: '镜头与空间', use: '清单 · 长图', sfx: '布料展开', slots: { items: ['先做哪件事', '用什么工具', '怎么算账', '三个坑'] } }, (S, c, tl) => {
+  const u = U(S), w = (S.V ? 860 : 1000) * u, h = (S.V ? 1200 : 820) * u, sc = S.el('card', { w, h, bars: false, css: { clipPath: 'inset(50% 0 50% 0)' } });
+  const r1 = S.el('card', { cls: 'hi', w: w + 60 * u, h: 40 * u, bars: false }), r2 = S.el('card', { cls: 'hi', w: w + 60 * u, h: 40 * u, bars: false });
+  const ys = S.col(c.items.length, 150 * u); const it = c.items.map((t, i) => S.title(`${i + 1}  ${t}`, { y: ys[i], fs: 60 * u, cls: 'oc' }));
+  tl.to(sc, { clipPath: 'inset(0% 0 0% 0)', duration: 1.1, ease: 'power3.inOut' }, .4).fromTo(r1, { y: S.cy }, { y: S.cy - h / 2, duration: 1.1, ease: 'power3.inOut' }, .4).fromTo(r2, { y: S.cy }, { y: S.cy + h / 2, duration: 1.1, ease: 'power3.inOut' }, .4)
+    .from(it, { opacity: 0, x: '-=30', stagger: .15 }, 1.4);
+});
+MS.def('depth-flythrough', { n: 47, name: '景深穿越', en: 'Depth Fly-through', group: '镜头与空间', use: '飞向主体', sfx: 'whoosh 连续', slots: { title: '主角' } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 1200 * u + 'px'; const r = S.rand;
+  const layers = Array.from({ length: 14 }, (_, i) => S.el(i % 3 ? 'card' : 'chip', { w: (200 + r() * 200) * u, h: (120 + r() * 120) * u, x: S.cx + (r() - .5) * S.W * 1.1, y: S.cy + (r() - .5) * S.H * 1.1, bars: 2, text: i % 3 ? null : '·', set: { z: -i * 300 * u } }));
+  const hero = S.el('card', { cls: 'hi', w: 700 * u, h: 400 * u, bars: false, set: { z: -4400 * u } }); S.title(c.title, { parent: hero, x: 350 * u, y: 200 * u, fs: 100 * u });
+  tl.to([...layers, hero], { z: '+=' + 4400 * u, duration: 3.6, ease: 'power2.inOut' }, .2);
+});
+MS.def('device-mockup', { n: 48, name: '实机样机', en: 'Device Mockup', group: '镜头与空间', use: '真实界面', sfx: '轻 click', slots: { title: '把真界面放进来' } }, (S, c, tl) => {
+  const u = U(S); S.root.style.perspective = 2200 * u + 'px';
+  const lap = S.el('card', { w: 1100 * u, h: 680 * u, x: S.cx - (S.V ? 0 : 160) * u, y: S.cy - (S.V ? 300 : 40) * u, bars: false, css: { padding: 24 * u + 'px' } }); S.el('ph', { parent: lap, w: 1052 * u, h: 632 * u, x: 550 * u, y: 340 * u });
+  const ph = S.el('card', { cls: 'hi', w: 300 * u, h: 600 * u, x: S.cx + (S.V ? 220 : 460) * u, y: S.cy + (S.V ? 380 : 120) * u, bars: false, css: { borderRadius: 48 * u + 'px' } }); S.el('ph', { parent: ph, w: 268 * u, h: 568 * u, x: 150 * u, y: 300 * u, css: { borderRadius: 38 * u + 'px' } });
+  const t = S.label(c.title, { y: S.H - 150 * u, fs: 40 * u });
+  tl.fromTo(lap, { rotationY: 28, rotationX: 10, opacity: 0, z: -300 }, { rotationY: 14, rotationX: 6, opacity: 1, z: 0, duration: 1 }, .1).fromTo(ph, { y: '+=300', rotation: 12, opacity: 0 }, { y: '-=300', rotation: -6, opacity: 1, duration: .9, ease: 'back.out(1.4)' }, .7)
+    .to(lap, { rotationY: 6, duration: 2.6, ease: 'sine.inOut' }, 1.1).from(t, { opacity: 0 }, 1.5);
+});
+// ================= D 转场（49–56）
+MS.def('ink-spread', { n: 49, name: '墨水晕染', en: 'Ink Spread', group: '转场', use: '有情绪的转场', sfx: '水墨扩散', slots: { title: '下一幕' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }), r = S.rand;
+  const blobs = Array.from({ length: 7 }, (_, i) => S.el('dot', { cls: 'hi', w: 300 * u, h: 300 * u, x: S.cx + (r() - .5) * 500 * u, y: S.cy + (r() - .5) * 300 * u, css: { filter: `blur(${18 * u}px)` } }));
+  const B = S.el('card', { cls: 'hi', w: S.W, h: S.H, bars: false, css: { borderRadius: 0, opacity: 0 } }), t = S.title(c.title, { fs: 120 * u, cls: 'oc', css: { opacity: 0 } });
+  tl.fromTo(blobs, { scale: 0 }, { scale: 9, duration: 1.4, ease: 'power2.in', stagger: .08 }, .8).to(B, { opacity: 1, duration: .3 }, 2.1).to(t, { opacity: 1, duration: .5 }, 2.4).from(t, { scale: .85, duration: .8 }, 2.4);
+});
+MS.def('glass-shatter', { n: 50, name: '玻璃碎片', en: 'Glass Shatter', group: '转场', use: '打破 · 颠覆', sfx: 'glass shatter', slots: { title: '旧方法' , next: '新方法' } }, (S, c, tl) => {
+  const u = U(S), cols = 8, rows = 5, gw = S.W / cols, gh = S.H / rows, r = S.rand;
+  const nx = S.title(c.next, { fs: 120 * u, cls: 'm-hi' });
+  for (let i = 0; i < cols * rows; i++) { const x = (i % cols + .5) * gw, y = (Math.floor(i / cols) + .5) * gh, k = S.el('card', { w: gw + 2, h: gh + 2, x, y, bars: false, css: { borderRadius: 0, clipPath: `polygon(${r() * 20}% 0,100% ${r() * 20}%,${80 + r() * 20}% 100%,0 ${80 + r() * 20}%)` } });
+    tl.to(k, { x: x + (x - S.cx) * (1 + r()), y: y + (y - S.cy) * (1 + r()) + 300 * u, rotation: (r() - .5) * 120, opacity: 0, duration: 1, ease: 'power2.in' }, 1.4 + r() * .2); }
+  const t = S.title(c.title, { fs: 120 * u, cls: 'oc', z: 9 }); tl.to(t, { opacity: 0, scale: 1.2, duration: .3 }, 1.3).from(nx, { scale: .7, opacity: 0, duration: .6, ease: 'back.out(2)' }, 2.2);
+});
+MS.def('pixelate', { n: 51, name: '像素化转场', en: 'Pixelate', group: '转场', use: 'AI 生成 · 数字化', sfx: 'glitch', slots: { title: 'AI 生成中' } }, (S, c, tl) => {
+  const u = U(S), cols = 24, rows = Math.round(24 * S.H / S.W), gw = S.W / cols, gh = S.H / rows, r = S.rand, ps = [];
+  for (let i = 0; i < cols * rows; i++) ps.push(S.el(r() > .5 ? 'card' : 'ph', { cls: r() > .85 ? 'hi' : '', w: gw - 2, h: gh - 2, x: (i % cols + .5) * gw, y: (Math.floor(i / cols) + .5) * gh, bars: false, css: { borderRadius: 2 * u + 'px' } }));
+  const t = S.title(c.title, { fs: 110 * u, z: 9 });
+  tl.from(ps, { scale: 0, duration: .3, stagger: { each: .004, from: 'random' } }, 0).to(ps, { scale: 0, duration: .3, stagger: { each: .004, from: 'center' } }, 2).from(t, { opacity: 0, filter: 'blur(12px)', duration: .6 }, 1.2);
+});
+MS.def('whip-pan', { n: 52, name: '甩镜模糊', en: 'Whip Pan', group: '转场', use: '快节奏切换', sfx: 'fast whoosh', slots: { a: '画面一', b: '画面二' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('card', { w: S.W * .8, h: S.H * .7, bars: 4 }), at = S.title(c.a, { fs: 90 * u, cls: 'oc' }), B = S.el('card', { cls: 'hi', w: S.W * .8, h: S.H * .7, bars: 4, x: S.cx + S.W }), bt = S.title(c.b, { fs: 90 * u, x: S.cx + S.W, cls: 'oc' });
+  tl.from([A, at], { opacity: 0 }, 0).to([A, at], { x: '-=' + S.W, filter: 'blur(30px)', duration: .45, ease: 'power3.in' }, 1.5).fromTo([B, bt], { filter: 'blur(30px)' }, { x: '-=' + S.W, filter: 'blur(0px)', duration: .55, ease: 'power3.out' }, 1.75);
+});
+MS.def('match-cut', { n: 53, name: '匹配剪辑', en: 'Match Cut', group: '转场', use: '形状呼应', sfx: '无缝 swoosh', slots: { a: '圆形按钮', b: '圆形 Logo' } }, (S, c, tl) => {
+  const u = U(S), d = S.el('dot', { cls: 'hi', w: 220 * u, h: 220 * u }), a = S.label(c.a, { y: S.cy + 190 * u, fs: 40 * u }), ring = S.el('ring', { cls: 'hi', w: 220 * u, h: 220 * u, css: { opacity: 0 } }), b = S.title(c.b, { y: S.cy + 210 * u, fs: 64 * u, css: { opacity: 0 } });
+  tl.from(d, { scale: 0, ease: 'back.out(2)' }, .2).from(a, { opacity: 0 }, .4).to(d, { scale: 2.4, duration: .6, ease: 'power3.in' }, 1.6).to(a, { opacity: 0, duration: .2 }, 1.6).set(ring, { opacity: 1, scale: 2.4 }, 2.2).set(d, { opacity: 0 }, 2.2)
+    .to(ring, { scale: 1.4, duration: .7, ease: 'power3.out' }, 2.2).to(b, { opacity: 1, duration: .4 }, 2.5);
+});
+MS.def('shape-wipe', { n: 54, name: '形状擦除', en: 'Shape Wipe', group: '转场', use: '干净的换镜', sfx: 'swipe', slots: { title: '新画面' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }), B = S.el('card', { cls: 'hi', w: S.W, h: S.H, bars: false, css: { borderRadius: 0, clipPath: 'polygon(0 0,0 0,0 100%,0 100%)' } }), t = S.title(c.title, { fs: 110 * u, cls: 'oc', css: { opacity: 0 } });
+  const bars = [0, 1, 2].map(i => S.el('line', { cls: 'hi', w: S.W * 1.6, h: 120 * u, y: S.cy + (i - 1) * 200 * u, set: { rotation: -20, x: -S.W } }));
+  tl.to(bars, { x: S.W * 2.6, duration: 1.1, ease: 'power3.inOut', stagger: .08 }, 1.2).to(B, { clipPath: 'polygon(0 0,130% 0,100% 100%,0 100%)', duration: .9, ease: 'power3.inOut' }, 1.3).to(t, { opacity: 1, duration: .4 }, 2.1);
+});
+MS.def('film-burn', { n: 55, name: '胶片烧边', en: 'Film Burn', group: '转场', use: '回忆 · 历程', sfx: '胶片噪声', slots: { title: '那一年' } }, (S, c, tl) => {
+  const u = U(S), A = S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }), burn = S.el('glow', { w: S.W * 1.4, h: S.H * 1.4, x: -S.W * .1, y: S.cy, css: { background: 'radial-gradient(circle,rgba(255,190,110,.95),rgba(255,110,40,.55) 40%,transparent 70%)', mixBlendMode: 'screen' } });
+  const t = S.title(c.title, { fs: 130 * u, css: { opacity: 0 } });
+  tl.fromTo(burn, { opacity: 0, x: -S.W * .2 }, { opacity: 1, x: S.W * .4, duration: 1.2, ease: 'power2.in' }, .8).to(A, { filter: 'brightness(1.8) sepia(.6)', duration: .6 }, 1.4).to(burn, { opacity: 0, duration: .8 }, 2.1).to(t, { opacity: 1, duration: .6 }, 2.2);
+});
+MS.def('speed-ramp', { n: 56, name: '速度坡度', en: 'Speed Ramp', group: '转场', use: '关键瞬间慢放', sfx: 'time-slow', slots: { title: '就是这一刻' } }, (S, c, tl) => {
+  const u = U(S), k = S.el('card', { cls: 'hi', w: 360 * u, h: 220 * u, bars: false, x: -200 * u }), t = S.title(c.title, { y: S.cy + 220 * u, fs: 80 * u, css: { opacity: 0 } });
+  tl.to(k, { x: S.cx - 40 * u, duration: .5, ease: 'power4.in' }, .3).to(k, { x: S.cx + 40 * u, rotation: 4, duration: 1.8, ease: 'none' }, .8).to(t, { opacity: 1, duration: .4 }, 1).to(k, { x: S.W + 300 * u, duration: .45, ease: 'power4.in' }, 2.6);
+});
+// ================= E 质感细节（57–60，可叠加在任何动态上）
+MS.def('grain-vignette', { n: 57, name: '颗粒暗角', en: 'Grain & Vignette', group: '质感', use: '电影感（全片叠加）', sfx: '无', slots: { title: '电影感从这里来' } }, (S, c, tl) => {
+  const u = U(S), t = S.title(c.title, { fs: 100 * u }); S.root.parentNode.querySelector('.ms-grain').style.opacity = .16; S.root.parentNode.querySelector('.ms-vig').style.background = 'radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.8) 100%)';
+  tl.from(t, { opacity: 0, letterSpacing: '.4em', duration: 1.4 }, .2);
+});
+MS.def('handheld', { n: 58, name: '手持呼吸感', en: 'Handheld', group: '质感', use: '静止画面不死板', sfx: '无', slots: { title: '画面在呼吸' } }, (S, c, tl) => {
+  const u = U(S), k = S.el('card', { w: 1100 * u, h: 640 * u, bars: 5 }), t = S.title(c.title, { fs: 80 * u, y: S.cy + 420 * u });
+  const o = { k: 0 }; tl.to(o, { k: 1, duration: 4, ease: 'none', onUpdate: () => { const a = o.k * 12; gsap.set(S.root, { x: Math.sin(a) * 6 * u + Math.sin(a * 2.3) * 3 * u, y: Math.cos(a * 1.3) * 5 * u, rotation: Math.sin(a * .7) * .25 }); } }, 0).from([k, t], { opacity: 0 }, 0);
+});
+MS.def('chroma-hit', { n: 59, name: '冲击色差', en: 'Chroma Hit', group: '质感', use: '重击瞬间', sfx: 'impact', slots: { title: '暴涨 283%' } }, (S, c, tl) => {
+  const u = U(S), r = S.title(c.title, { fs: 160 * u, css: { color: '#ff3355', mixBlendMode: 'screen' } }), b = S.title(c.title, { fs: 160 * u, css: { color: '#33ccff', mixBlendMode: 'screen' } }), t = S.title(c.title, { fs: 160 * u, cls: 'm-hi' });
+  tl.from(t, { scale: 1.6, opacity: 0, duration: .35, ease: 'power4.out' }, .5).fromTo(r, { x: S.cx - 14 * u, opacity: .9 }, { x: S.cx, opacity: 0, duration: .25 }, .55).fromTo(b, { x: S.cx + 14 * u, opacity: .9 }, { x: S.cx, opacity: 0, duration: .25 }, .55)
+    .to(S.root, { x: 10 * u, duration: .04, yoyo: true, repeat: 5 }, .5);
+});
+MS.def('sticker-slap', { n: 60, name: '贴纸拍上', en: 'Sticker Slap', group: '质感', use: '标签 · 强调', sfx: 'sticker slap', slots: { title: '这条一定看完', tags: ['必看', '干货', '可复制'] } }, (S, c, tl) => {
+  const u = U(S), t = S.title(c.title, { fs: 100 * u }), xs = S.row(c.tags.length, 320 * u);
+  tl.from(t, { opacity: 0, y: '+=30' }, .2);
+  c.tags.forEach((g, i) => { const e = S.chip(g, { cls: i === 0 ? 'hi' : '', x: xs[i], y: S.cy + 180 * u, fs: 44 * u, h: 100 * u, set: { rotation: (i - 1) * 7 } }); tl.fromTo(e, { scale: 2.2, opacity: 0 }, { scale: 1, opacity: 1, duration: .32, ease: 'back.out(3)' }, 1 + i * .35); });
+});
+
+/* 补齐动态 61–103（同样只写几何与时间，颜色全部来自风格变量） */
+(function () {
+const NS = 'http://www.w3.org/2000/svg';
+// 整屏 SVG 画布：线条、弧线、多边形用它画，颜色只引用风格变量
+const SVG = (S, z) => { const d = S.el('', { w: S.W, h: S.H, x: S.cx, y: S.cy, z }); const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', S.W); s.setAttribute('height', S.H); s.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); s.style.overflow = 'visible'; d.appendChild(s); return s; };
+const P = (svg, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+// 描线：先把路径藏起来，再按时间画出来
+const draw = (tl, e, t, d = .8, ease = 'power2.inOut') => { const L = e.getTotalLength ? e.getTotalLength() : 2000; e.style.strokeDasharray = L; tl.fromTo(e, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease }, t); };
+const fitFs = (S, n, max, k = .84) => Math.min(max * S.u, S.W * k / Math.max(1, n));
+// 分行：优先在标点处断开，不把一个词拆到两行
+const lines = (s, per) => { const segs = s.match(/[^，,。！？；、]+[，,。！？；、]?/g) || [s], out = []; let cur = [];
+  segs.forEach(g => { const a = Array.from(g); if (cur.length && cur.length + a.length > per) { out.push(cur); cur = []; }
+    while (a.length > per) out.push(a.splice(0, per)); cur = cur.concat(a); }); if (cur.length) out.push(cur); return out; };
+const ST = 'stroke-linecap:round;stroke-linejoin:round;fill:none';
+
+// ================= 文字（61–66）
+MS.def('wave-text', { n: 61, name: '逐字波浪', en: 'Wave Text', group: '文字', use: '轻快的标题 · 口号', sfx: '轻 pop 连发', slots: { text: '每个字都在呼吸' } }, (S, c, tl) => {
+  const ch = Array.from(c.text), fs = fitFs(S, ch.length, 140), xs = S.row(ch.length, fs * 1.04);
+  const es = ch.map((t, i) => S.title(t, { fs, x: xs[i] }));
+  tl.from(es, { y: '+=' + 120 * S.u, opacity: 0, rotation: 12, stagger: .06, duration: .7, ease: 'back.out(2)' }, .1);
+  es.forEach((e, i) => tl.to(e, { y: '-=' + 34 * S.u, duration: .32, ease: 'sine.out', yoyo: true, repeat: 3 }, 1.1 + i * .07));
+  const ul = S.el('line', { cls: 'hi', w: ch.length * fs * .9, h: 6 * S.u, y: S.cy + fs * .72, origin: '0% 50%' }); tl.from(ul, { scaleX: 0, duration: .6 }, .7 + ch.length * .06);
+});
+MS.def('karaoke', { n: 62, name: '逐字高亮', en: 'Karaoke Highlight', group: '文字', use: '金句 · 跟着念的重点', sfx: '轻 tick', dur: 4.5, slots: { text: '把审美沉淀下来，模型再升级风格也是你的' } }, (S, c, tl) => {
+  const per = S.V ? 9 : 14, L = lines(c.text, per), fs = fitFs(S, Math.max(...L.map(l => l.length)), 96, .86), ys = S.col(L.length, fs * 1.45); let k = 0; const all = [];
+  L.forEach((ln, r) => { const xs = S.row(ln.length, fs * 1.02); ln.forEach((t, i) => { const e = S.title(t, { fs, x: xs[i], y: ys[r], css: { opacity: .32 } }); const h = S.hiOf(e); h.classList.add('m-hi'); gsap.set(h, { opacity: 0 }); all.push([e, h]); }); });
+  tl.from(all.map(a => a[0]), { opacity: 0, y: '+=20', stagger: .015, duration: .4 }, 0);
+  const step = Math.min(.16, 2.8 / all.length);
+  all.forEach(([e, h], i) => tl.to(h, { opacity: 1, duration: .12, ease: 'none' }, .5 + i * step).fromTo(h, { scale: 1.18 }, { scale: 1, duration: .3 }, .5 + i * step));
+});
+MS.def('stroke-draw', { n: 63, name: '描边手写', en: 'Stroke Draw', group: '文字', use: '有温度的标题 · 签名', sfx: '笔尖沙沙', slots: { text: '手写的温度' } }, (S, c, tl) => {
+  const n = Array.from(c.text).length, fs = fitFs(S, n, 200, .8), svg = SVG(S);
+  const t = P(svg, 'text', { x: S.cx, y: S.cy + fs * .35, 'text-anchor': 'middle', 'font-size': fs, style: `font-family:var(--font-title);font-weight:var(--title-w);fill:var(--fg);fill-opacity:0;stroke:var(--accent);stroke-width:${2.4 * S.u};stroke-dasharray:${fs * 9};stroke-dashoffset:${fs * 9}` });
+  t.textContent = c.text;
+  tl.to(t, { strokeDashoffset: 0, duration: 2.2, ease: 'power1.inOut' }, .2).to(t, { fillOpacity: 1, duration: .7 }, 2.0);
+  const ul = P(svg, 'path', { d: `M${S.cx - fs * n * .45},${S.cy + fs * .62} Q${S.cx},${S.cy + fs * .8} ${S.cx + fs * n * .45},${S.cy + fs * .56}`, style: `stroke:var(--accent);stroke-width:${7 * S.u};${ST}` }); draw(tl, ul, 2.3, .6, 'power2.out');
+});
+MS.def('quote-card', { n: 64, name: '金句卡', en: 'Quote Card', group: '文字', use: '引用 · 金句 · 观点收束', sfx: '纸张落下 + pop', dur: 4.5, slots: { lines: ['工具会过时', '审美不会'], by: '—— 本期金句' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 900 : 1180) * u, fs = fitFs(S, Math.max(...c.lines.map(l => l.length)), 92, (S.V ? .7 : .52)), h = (220 + c.lines.length * fs * 1.5 / u + 80) * u;
+  const card = S.el('card', { w, h, bars: false });
+  const q = S.title('“', { fs: 220 * u, x: S.cx - w / 2 + 110 * u, y: S.cy - h / 2 + 90 * u, cls: 'm-hi' });
+  const ys = S.col(c.lines.length, fs * 1.5).map(y => y - 10 * u);
+  const ts = c.lines.map((l, i) => S.title(l, { fs, y: ys[i], cls: 'oc' + (i === c.lines.length - 1 ? ' m-hi' : '') }));
+  const by = S.label(c.by, { cls: 'oc', fs: 32 * u, y: S.cy + h / 2 - 60 * u, x: S.cx + w / 2 - 80 * u, set: { xPercent: -100 } });
+  tl.from(card, { y: '+=' + 160 * u, rotation: -4, opacity: 0, duration: .8, ease: 'back.out(1.4)' }, .1).from(q, { scale: 2.4, opacity: 0, duration: .5, ease: 'back.out(2)' }, .6)
+    .from(ts, { y: '+=40', opacity: 0, filter: 'blur(8px)', stagger: .35, duration: .7 }, .9).from(by, { opacity: 0, x: '+=30' }, 1.9);
+});
+MS.def('lower-third', { n: 65, name: '名牌条', en: 'Lower Third', group: '文字', use: '人物出场 · 嘉宾介绍', sfx: 'swish + click', slots: { name: 'AI 幸运鑫', role: '企业 AI 落地顾问' } }, (S, c, tl) => {
+  const u = S.u; S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0, opacity: .55 } });
+  const x0 = S.V ? 90 * u : 150 * u, y0 = S.V ? S.H * .66 : S.H - 250 * u, w = (S.V ? 760 : 820) * u;
+  const bar = S.el('line', { cls: 'hi', w: 10 * u, h: 170 * u, x: x0, y: y0, origin: '50% 100%' });
+  const card = S.el('card', { w, h: 170 * u, x: x0 + 20 * u, y: y0, bars: false, set: { xPercent: 0 }, origin: '0% 50%' });
+  const nm = S.title(c.name, { fs: 64 * u, x: x0 + 60 * u, y: y0 - 28 * u, cls: 'oc', set: { xPercent: 0 } });
+  const rl = S.label(c.role, { fs: 32 * u, x: x0 + 62 * u, y: y0 + 46 * u, cls: 'oc', set: { xPercent: 0 } });
+  tl.from(bar, { scaleY: 0, duration: .4 }, .3).from(card, { scaleX: 0, duration: .6, ease: 'expo.out' }, .55).from(nm, { x: '-=40', opacity: 0 }, .8).from(rl, { x: '-=40', opacity: 0 }, .95)
+    .to([card, nm, rl], { opacity: 0, x: '-=60', duration: .4, ease: 'power2.in', stagger: .04 }, 3.4).to(bar, { scaleY: 0, duration: .3, ease: 'power2.in' }, 3.6);
+});
+MS.def('chapter-bar', { n: 66, name: '章节进度条', en: 'Chapter Bar', group: '文字', use: '章节切换 · 告诉观众讲到哪', sfx: 'tick + 低频 thud', slots: { parts: ['痛点', '方法', '演示', '总结'], now: 1 } }, (S, c, tl) => {
+  const u = S.u, n = c.parts.length, gap = (S.V ? 230 : 300) * u, xs = S.row(n, gap), y = S.V ? S.H * .2 : 160 * u;
+  S.el('line', { w: gap * (n - 1), h: 4 * u, y });
+  const fill = S.el('line', { cls: 'hi', w: gap * (n - 1), h: 6 * u, y, origin: '0% 50%' });
+  const chips = c.parts.map((p, i) => S.chip(p, { x: xs[i], y, cls: i <= c.now ? 'hi' : '', fs: 30 * u, h: 66 * u }));
+  tl.from(chips, { scale: 0, stagger: .08, duration: .45, ease: 'back.out(2)' }, .1).fromTo(fill, { scaleX: 0 }, { scaleX: c.now / Math.max(1, n - 1), duration: .9, ease: 'power2.inOut' }, .5)
+    .fromTo(chips[c.now], { scale: 1 }, { scale: 1.18, duration: .3, yoyo: true, repeat: 1 }, 1.3);
+  const no = S.num(String(c.now + 1).padStart(2, '0'), { fs: 220 * u, y: S.cy - 40 * u }), tt = S.title(c.parts[c.now], { fs: 110 * u, y: S.cy + 150 * u });
+  tl.from(no, { y: '+=80', opacity: 0, duration: .7 }, 1.4).from(tt, { y: '+=60', opacity: 0, filter: 'blur(8px)', duration: .7 }, 1.6);
+});
+
+// ================= 数据（67–74）
+MS.def('line-draw', { n: 67, name: '折线图描绘', en: 'Line Chart Draw', group: '数据', use: '趋势 · 增长曲线', sfx: '上扬 riser + 落点 pop', slots: { values: [2160, 2760, 3050, 4440, 4940, 3460, 4540, 4970, 8560, 6590, 5550, 6896], label: 'Claude Code 月下载量（万）· npm · 2025.12–2026.11', unit: '万' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 880 : 1300) * u, h = (S.V ? 760 : 560) * u, x0 = S.cx - w / 2, y0 = S.cy + h / 2, svg = SVG(S), n = c.values.length, mx = Math.max(...c.values) * 1.1;
+  for (let i = 0; i <= 4; i++) P(svg, 'line', { x1: x0, x2: x0 + w, y1: y0 - h * i / 4, y2: y0 - h * i / 4, style: `stroke:var(--bar);stroke-width:${2 * u}` });
+  const pts = c.values.map((v, i) => [x0 + w * i / (n - 1), y0 - h * v / mx]);
+  const area = P(svg, 'path', { d: `M${pts[0][0]},${y0} L` + pts.map(p => p.join(',')).join(' L') + ` L${pts[n - 1][0]},${y0} Z`, style: 'fill:var(--mark);opacity:0' });
+  const ln = P(svg, 'path', { d: 'M' + pts.map(p => p.join(',')).join(' L'), style: `stroke:var(--accent);stroke-width:${7 * u};${ST}` });
+  draw(tl, ln, .3, 2, 'power1.inOut'); tl.to(area, { opacity: .7, duration: .8 }, 1.6);
+  pts.forEach((p, i) => { const d = S.el('dot', { cls: i === n - 1 ? 'hi' : '', w: 20 * u, h: 20 * u, x: p[0], y: p[1] }); tl.from(d, { scale: 0, duration: .3, ease: 'back.out(3)' }, .3 + 2 * i / (n - 1)); });
+  const last = pts[n - 1], nm = S.num(c.values[n - 1] + c.unit, { fs: (S.V ? 84 : 110) * u, x: last[0] - 20 * u, y: Math.max(S.cy - h / 2 - 70 * u, last[1] - 90 * u), set: { xPercent: -100 } });
+  tl.from(nm, { y: '+=40', opacity: 0, duration: .6, ease: 'back.out(2)' }, 2.3);
+  tl.from(S.label(c.label, { fs: 28 * u, x: x0, y: y0 + 50 * u, set: { xPercent: 0 } }), { opacity: 0 }, .4);
+});
+MS.def('bar-race', { n: 68, name: '排名赛跑', en: 'Bar Chart Race', group: '数据', use: '排名变化 · 后来居上', sfx: '持续 tick + 超车 whoosh', dur: 5, slots: { items: ['Codex', 'Claude Code', 'OpenCode', 'Copilot', 'Gemini'], frames: [[200, 2160, 40, 30, 170], [3140, 4940, 500, 640, 350], [7690, 8560, 1080, 1070, 170], [11347, 6896, 1534, 756, 215]], label: 'npm 月下载量（万）：2025.12 → 2026.04 → 2026.08 → 2026.11' } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, rowH = (S.V ? 120 : 110) * u, ys = S.col(n, rowH), x0 = S.cx - (S.V ? 230 : 560) * u, maxW = (S.V ? 520 : 1000) * u;
+  const all = c.frames.flat(), mx = Math.max(...all), win = c.frames[c.frames.length - 1].indexOf(Math.max(...c.frames[c.frames.length - 1]));
+  const rank = f => { const o = f.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]); const r = []; o.forEach((x, k) => r[x[1]] = k); return r; };
+  const r0 = rank(c.frames[0]);
+  const rows = c.items.map((t, i) => { const b = S.el('card', { cls: i === win ? 'hi' : '', bars: false, w: maxW, h: rowH * .7, x: x0, y: ys[r0[i]], set: { xPercent: 0, scaleX: c.frames[0][i] / mx }, origin: '0% 50%' });
+    const nm = S.label(t, { fs: 34 * u, x: x0 - 30 * u, y: ys[r0[i]], set: { xPercent: -100 } });
+    const v = S.num(String(c.frames[0][i]), { fs: 46 * u, x: x0 + maxW * c.frames[0][i] / mx + 24 * u, y: ys[r0[i]], set: { xPercent: 0 } }); return { b, nm, v }; });
+  tl.from(rows.map(r => r.b), { scaleX: 0, stagger: .05, duration: .6 }, 0).from(rows.map(r => [r.nm, r.v]).flat(), { opacity: 0, duration: .4 }, .2);
+  c.frames.slice(1).forEach((f, k) => { const r = rank(f), t = .9 + k * 1.4;
+    rows.forEach((row, i) => { const o = { v: c.frames[k][i] };
+      tl.to(row.b, { scaleX: f[i] / mx, y: ys[r[i]], duration: 1.2, ease: 'power2.inOut' }, t).to([row.nm], { y: ys[r[i]], duration: 1.2, ease: 'power2.inOut' }, t)
+        .to(row.v, { x: x0 + maxW * f[i] / mx + 24 * u, y: ys[r[i]], duration: 1.2, ease: 'power2.inOut' }, t)
+        .to(o, { v: f[i], duration: 1.2, ease: 'power2.inOut', onUpdate: () => row.v.textContent = Math.round(o.v) }, t); }); });
+  tl.from(S.label(c.label, { fs: 26 * u, y: ys[n - 1] + rowH }), { opacity: 0 }, .3);
+});
+MS.def('gauge', { n: 69, name: '仪表盘指针', en: 'Gauge', group: '数据', use: '完成度 · 效率 · 打分', sfx: '指针摆动 + 定格 click', slots: { value: 33, label: 'Claude Code 在 AI 编程 CLI 里的 npm 份额（2026.11）', unit: '%' } }, (S, c, tl) => {
+  const u = S.u, R = (S.V ? 380 : 360) * u, cy = S.cy + R * .35, svg = SVG(S), arc = (a0, a1) => { const p = a => [S.cx + R * Math.cos(a), cy + R * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${R},${R} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1},${y1}`; };
+  P(svg, 'path', { d: arc(Math.PI, 2 * Math.PI), style: `stroke:var(--bar);stroke-width:${34 * u};${ST}` });
+  const v = P(svg, 'path', { d: arc(Math.PI, Math.PI + Math.PI * c.value / 100), style: `stroke:var(--accent);stroke-width:${34 * u};${ST}` }); draw(tl, v, .4, 1.5, 'power3.out');
+  for (let i = 0; i <= 10; i++) { const a = Math.PI + Math.PI * i / 10, r1 = R - 50 * u, r2 = R - (i % 5 ? 70 : 90) * u; P(svg, 'line', { x1: S.cx + r1 * Math.cos(a), y1: cy + r1 * Math.sin(a), x2: S.cx + r2 * Math.cos(a), y2: cy + r2 * Math.sin(a), style: `stroke:var(--line);stroke-width:${3 * u}` }); }
+  const nd = S.el('line', { cls: 'hi', w: 10 * u, h: R * .78, x: S.cx, y: cy - R * .39, origin: '50% 100%', set: { rotation: -90 } }); S.el('dot', { cls: 'hi', w: 40 * u, h: 40 * u, y: cy });
+  tl.to(nd, { rotation: -90 + 180 * c.value / 100 + 8, duration: 1.3, ease: 'power3.out' }, .4).to(nd, { rotation: -90 + 180 * c.value / 100, duration: .6, ease: 'elastic.out(1,.4)' }, 1.7);
+  const o = { v: 0 }, num = S.num('0' + c.unit, { fs: 150 * u, y: cy + 120 * u }), lb = S.label(c.label, { y: cy + 230 * u, fs: 38 * u });
+  tl.to(o, { v: c.value, duration: 1.5, ease: 'power3.out', onUpdate: () => num.textContent = Math.round(o.v) + c.unit }, .4).from(lb, { opacity: 0 }, .6);
+});
+MS.def('funnel', { n: 70, name: '漏斗转化', en: 'Funnel', group: '数据', use: '转化链路 · 每一步掉多少', sfx: '逐层 thud', dur: 4.5, slots: { stages: [['曝光', 10000], ['点击', 2400], ['留资', 360], ['成交', 48]], label: '演示数据' } }, (S, c, tl) => {
+  const u = S.u, n = c.stages.length, h = (S.V ? 170 : 150) * u, gap = 18 * u, ys = S.col(n, h + gap), W0 = (S.V ? 860 : 1000) * u, Wn = W0 * .34, cx = S.cx - (S.V ? 0 : 120 * u);
+  c.stages.forEach(([nm, v], i) => { const wt = W0 - (W0 - Wn) * i / n, wb = W0 - (W0 - Wn) * (i + 1) / n, k = (wt - wb) / 2 / wt * 100;
+    const b = S.el('card', { cls: i === n - 1 ? 'hi' : '', bars: false, w: wt, h, x: cx, y: ys[i], css: { clipPath: `polygon(0 0,100% 0,${100 - k}% 100%,${k}% 100%)`, borderRadius: 0 } });
+    const t = S.title(nm, { fs: 46 * u, x: cx, y: ys[i] - 18 * u, cls: 'oc' }), nv = S.label(v.toLocaleString(), { fs: 30 * u, x: cx, y: ys[i] + 34 * u, cls: 'oc' });
+    tl.from(b, { scaleX: 0, opacity: 0, duration: .55, ease: 'expo.out' }, .2 + i * .35).from([t, nv], { opacity: 0, y: '+=16', duration: .4 }, .4 + i * .35);
+    if (i) { const p = (v / c.stages[i - 1][1] * 100), pc = S.chip(p < 10 ? p.toFixed(1) + '%' : Math.round(p) + '%', { fs: 28 * u, h: 56 * u, x: S.V ? cx + W0 / 2 - 60 * u : cx + W0 / 2 + 110 * u, y: ys[i] - (h + gap) / 2 });
+      tl.from(pc, { scale: 0, duration: .4, ease: 'back.out(2)' }, .55 + i * .35); } });
+  tl.from(S.label(c.label, { fs: 26 * u, y: ys[n - 1] + h * .8 }), { opacity: 0 }, .3);
+});
+MS.def('waterfall', { n: 71, name: '瀑布图', en: 'Waterfall', group: '数据', use: '增减拆解 · 钱从哪来到哪去', sfx: '上 tick / 下 thud', dur: 4.5, slots: { steps: [['8 月', 8560], ['9 月', -1970], ['10 月', -1040], ['11 月', 1346], ['当前', null]], label: 'Claude Code 月下载量变化（万）· npm' } }, (S, c, tl) => {
+  const u = S.u, n = c.steps.length, bw = (S.V ? 130 : 160) * u, xs = S.row(n, bw + (S.V ? 40 : 70) * u), base = S.cy + (S.V ? 380 : 300) * u, H = (S.V ? 820 : 600) * u;
+  let run = 0, mx = 0; const segs = c.steps.map(([nm, v], i) => { if (v == null) { const s = [0, run, nm, run, true]; return s; } const a = i === 0 ? 0 : run; run += v; mx = Math.max(mx, run, a); return [Math.min(a, run), Math.max(a, run), nm, v, false]; }); mx = Math.max(mx, run);
+  const k = H / mx; S.el('line', { w: (bw + 70 * u) * n, h: 4 * u, y: base });
+  segs.forEach(([lo, hi, nm, v, tot], i) => { const h = Math.max(6 * u, (hi - lo) * k), neg = typeof v === 'number' && v < 0 && i;
+    const b = S.el('card', { cls: tot ? 'hi' : '', bars: false, w: bw, h, x: xs[i], y: base - lo * k - h / 2, origin: neg ? '50% 0%' : '50% 100%', css: neg ? { opacity: .55 } : {} });
+    const lb = (i === 0 || tot) ? String(tot ? v : v) : (v > 0 ? '+' + v : String(v)), t = S.num(lb, { fs: 46 * u, x: xs[i], y: base - hi * k - 40 * u }), nmL = S.label(nm, { fs: 30 * u, x: xs[i], y: base + 40 * u });
+    tl.from(b, { scaleY: 0, duration: .6, ease: 'power3.out' }, .3 + i * .4).from(t, { opacity: 0, y: '+=20', duration: .4 }, .6 + i * .4).from(nmL, { opacity: 0 }, .2);
+    if (i < n - 1) { const ln = S.el('line', { w: (S.V ? 40 : 70) * u + 10 * u, h: 3 * u, x: xs[i] + bw / 2 + ((S.V ? 40 : 70) * u) / 2, y: base - (neg ? lo : hi) * k, origin: '0% 50%' }); tl.from(ln, { scaleX: 0, duration: .3 }, .8 + i * .4); } });
+  tl.from(S.label(c.label, { fs: 26 * u, y: base + 100 * u }), { opacity: 0 }, .3);
+});
+MS.def('radar', { n: 72, name: '雷达图', en: 'Radar', group: '数据', use: '能力画像 · 多维评分', sfx: '扩散 whoosh + pop', slots: { axes: ['内容', '转化', '复购', '服务', '效率'], values: [80, 65, 90, 70, 85], label: '演示数据' } }, (S, c, tl) => {
+  const u = S.u, n = c.axes.length, R = (S.V ? 360 : 330) * u, cy = S.cy + (S.V ? 0 : 20 * u), svg = SVG(S), pt = (i, r) => [S.cx + r * Math.sin(2 * Math.PI * i / n), cy - r * Math.cos(2 * Math.PI * i / n)];
+  for (let k = 1; k <= 4; k++) { const g = P(svg, 'polygon', { points: c.axes.map((_, i) => pt(i, R * k / 4).join(',')).join(' '), style: `stroke:var(--line);stroke-width:${2 * u};fill:none` }); tl.from(g, { opacity: 0, duration: .3 }, .1 + k * .08); }
+  c.axes.forEach((a, i) => { const [x, y] = pt(i, R); const l = P(svg, 'line', { x1: S.cx, y1: cy, x2: x, y2: y, style: `stroke:var(--line);stroke-width:${2 * u}` }); draw(tl, l, .2, .5);
+    const [lx, ly] = pt(i, R + 70 * u); tl.from(S.label(a, { fs: 34 * u, x: lx, y: ly }), { opacity: 0 }, .5 + i * .05); });
+  const poly = P(svg, 'polygon', { points: c.values.map((v, i) => pt(i, R * v / 100).join(',')).join(' '), style: `fill:var(--mark);stroke:var(--accent);stroke-width:${5 * u};stroke-linejoin:round` });
+  poly.style.transformOrigin = `${S.cx}px ${cy}px`; tl.from(poly, { scale: 0, duration: 1, ease: 'back.out(1.4)' }, .8);
+  c.values.forEach((v, i) => { const [x, y] = pt(i, R * v / 100); tl.from(S.el('dot', { cls: 'hi', w: 22 * u, h: 22 * u, x, y }), { scale: 0, duration: .3, ease: 'back.out(3)' }, 1.4 + i * .06); });
+  tl.from(S.label(c.label, { fs: 26 * u, y: cy + R + 150 * u }), { opacity: 0 }, .3);
+});
+MS.def('pictogram', { n: 73, name: '百人图', en: 'Pictogram', group: '数据', use: '占比讲成「每 100 人里有几个」', sfx: '点亮 tick 连发', dur: 4.5, slots: { pct: 33, label: 'AI 编程 CLI 下载里 Claude Code 的占比', note: 'npm · 2026 年 11 月' } }, (S, c, tl) => {
+  const u = S.u, g = (S.V ? 62 : 56) * u, gx = S.V ? S.cx : S.cx - 300 * u, gy = S.V ? S.cy - 240 * u : S.cy, ds = [];
+  for (let i = 0; i < 100; i++) { const r = Math.floor(i / 10), k = i % 10, x = gx + (k - 4.5) * g, y = gy + (r - 4.5) * g;
+    const d = S.el('dot', { w: g * .5, h: g * .5, x, y: y - g * .14, css: { opacity: .4 } }), b = S.el('dot', { w: g * .66, h: g * .34, x, y: y + g * .24, css: { opacity: .4, borderRadius: `${g * .33}px ${g * .33}px ${g * .08}px ${g * .08}px` } }); ds.push([d, b]); }
+  tl.from(ds.flat(), { scale: 0, duration: .3, stagger: { each: .004, from: 'start' } }, 0);
+  ds.slice(0, c.pct).forEach(([d, b], i) => { const hs = [S.hiOf(d), S.hiOf(b)]; hs.forEach(h => h.style.opacity = 0); tl.fromTo(hs, { opacity: 0 }, { opacity: 1, duration: .1 }, 1 + i * Math.min(.03, 1.4 / c.pct)); });
+  const o = { v: 0 }, nx = S.V ? S.cx : S.cx + 420 * u, ny = S.V ? S.cy + 470 * u : S.cy - 60 * u, num = S.num('0%', { fs: 200 * u, x: nx, y: ny }), lb = S.label(c.label, { fs: 38 * u, x: nx, y: ny + 140 * u }), nt = S.label(c.note, { fs: 24 * u, x: nx, y: ny + 200 * u });
+  tl.to(o, { v: c.pct, duration: 1.4, ease: 'power2.out', onUpdate: () => num.textContent = Math.round(o.v) + '%' }, 1).from([lb, nt], { opacity: 0, y: '+=20', stagger: .1 }, 1.6);
+});
+MS.def('countdown', { n: 74, name: '倒计时', en: 'Countdown', group: '数据', use: '倒数 · 开始前的悬念', sfx: '秒针 tick + 最后 boom', slots: { from: 3, title: '开始' } }, (S, c, tl) => {
+  const u = S.u, R = 300 * u, svg = SVG(S); P(svg, 'circle', { cx: S.cx, cy: S.cy, r: R, style: `stroke:var(--bar);stroke-width:${14 * u};fill:none` });
+  const ring = P(svg, 'circle', { cx: S.cx, cy: S.cy, r: R, transform: `rotate(-90 ${S.cx} ${S.cy})`, style: `stroke:var(--accent);stroke-width:${14 * u};${ST}` });
+  const L = 2 * Math.PI * R; ring.style.strokeDasharray = L; tl.fromTo(ring, { strokeDashoffset: 0 }, { strokeDashoffset: L, duration: c.from * .9, ease: 'none' }, .1);
+  for (let k = c.from; k >= 1; k--) { const t = .1 + (c.from - k) * .9, e = S.num(String(k), { fs: 300 * u });
+    tl.fromTo(e, { scale: 1.6, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'power3.out' }, t).to(e, { scale: .6, opacity: 0, duration: .25, ease: 'power2.in' }, t + .65); }
+  const tt = S.title(c.title, { fs: 160 * u }), t2 = .1 + c.from * .9;
+  tl.to(ring.parentNode.parentNode, { scale: 1.3, opacity: 0, duration: .4 }, t2).fromTo(tt, { scale: .4, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.4)' }, t2);
+});
+})();
+
+/* 补齐动态 75–103：界面演示、结构图、对比、转场、粒子装饰、结尾 */
+(function () {
+const NS = 'http://www.w3.org/2000/svg';
+const SVG = (S, z) => { const d = S.el('', { w: S.W, h: S.H, x: S.cx, y: S.cy, z }); const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', S.W); s.setAttribute('height', S.H); s.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); s.style.overflow = 'visible'; d.appendChild(s); return s; };
+const P = (svg, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+const draw = (tl, e, t, d = .8, ease = 'power2.inOut') => { const L = e.getTotalLength(); e.style.strokeDasharray = L; tl.fromTo(e, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease }, t); };
+const ST = 'stroke-linecap:round;stroke-linejoin:round;fill:none';
+// 一张「界面截图」占位：卡片 + 顶栏 + 若干内容条
+const screen = (S, w, h, o = {}) => { const u = S.u, c = S.el('card', Object.assign({ w, h, bars: false }, o));
+  S.el('bar', { parent: c, w, h: 56 * u, x: w / 2, y: 28 * u, css: { background: 'var(--bar)', opacity: .6 } });
+  [0, 1, 2].forEach(i => S.el('dot', { parent: c, w: 16 * u, h: 16 * u, x: 36 * u + i * 26 * u, y: 28 * u }));
+  return c; };
+const rows = (S, c, w, h, n, top = 100) => { const u = S.u; for (let i = 0; i < n; i++) S.el('', { cls: 'mrow', parent: c, w: w * (i % 3 === 0 ? .55 : .8 - (i % 2) * .15), h: 22 * u, x: 48 * u, y: (top + i * 52) * u, set: { xPercent: 0 }, css: { background: 'var(--bar)', borderRadius: '99px' } }); };
+const CUR = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2l15 10-6.5 1.6L16 21l-3 1.4-3.4-7.4L4 19z" style="fill:var(--fg);stroke:var(--bg);stroke-width:1.4;stroke-linejoin:round"/></svg>';
+
+// ================= 界面演示（75–81）
+MS.def('cursor-click', { n: 75, name: '鼠标点击', en: 'Cursor Click', group: '界面演示', use: '演示操作 · 点哪里', sfx: '鼠标 click + 成功提示音', slots: { button: '一键生成', toast: '已生成 12 条文案' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 920 : 1240) * u, h = (S.V ? 1100 : 700) * u, win = screen(S, w, h); rows(S, win, w, h, S.V ? 9 : 6);
+  const bx = S.cx + (S.V ? 0 : w / 2 - 230 * u), by = S.cy + h / 2 - 110 * u, btn = S.chip(c.button, { x: bx, y: by, fs: 36 * u, h: 84 * u }), bh = S.hiOf(btn);
+  const cur = S.el('', { html: CUR, w: 64 * u, h: 64 * u, x: S.cx - w * .3, y: S.cy - h * .25, origin: '15% 10%', z: 5, set: { xPercent: -15, yPercent: -10 } });
+  const rg = S.el('ring', { cls: 'hi', w: 60 * u, h: 60 * u, x: bx, y: by, z: 4 });
+  const toast = S.chip('✓ ' + c.toast, { cls: 'hi', y: S.cy - h / 2 - (S.V ? 90 : 70) * u, fs: 34 * u, h: 80 * u, z: 6 });
+  tl.from(win, { y: '+=80', opacity: 0, duration: .7 }, 0).from(btn, { scale: 0, duration: .4, ease: 'back.out(2)' }, .4).from(cur, { opacity: 0, duration: .3 }, .5)
+    .to(cur, { x: bx + 10 * u, y: by + 10 * u, duration: 1.1, ease: 'power2.inOut' }, .7)
+    .to(cur, { scale: .82, duration: .1, yoyo: true, repeat: 1 }, 1.8).to(btn, { scale: .92, duration: .1, yoyo: true, repeat: 1 }, 1.8).to(bh, { opacity: 1, duration: .15 }, 1.85)
+    .fromTo(rg, { scale: 0, opacity: 1 }, { scale: 3, opacity: 0, duration: .7, ease: 'power2.out' }, 1.85).from(toast, { y: '-=60', opacity: 0, duration: .5, ease: 'back.out(2)' }, 2.2);
+});
+MS.def('search-type', { n: 76, name: '搜索框打字', en: 'Search & Results', group: '界面演示', use: '搜一个问题 · 引出答案', sfx: '键盘 tick + 结果 pop', slots: { query: '私域复购怎么做', results: ['先分层再触达', '老客专属福利', '复购提醒节奏'] } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 900 : 1100) * u, y0 = S.cy - (S.V ? 300 : 200) * u, bar = S.el('card', { w, h: 120 * u, y: y0, bars: false, css: { borderRadius: 60 * u + 'px' } });
+  S.el('ring', { parent: bar, w: 40 * u, h: 40 * u, x: 70 * u, y: 56 * u }); S.el('line', { parent: bar, w: 6 * u, h: 22 * u, x: 92 * u, y: 82 * u, set: { rotation: -45 } });
+  const q = S.title('', { cls: 'oc', fs: 50 * u, x: S.cx - w / 2 + 130 * u, y: y0, set: { xPercent: 0 } }), caret = S.el('line', { cls: 'hi', w: 5 * u, h: 58 * u, x: S.cx - w / 2 + 132 * u, y: y0 });
+  const chars = Array.from(c.query), o = { k: 0 }, fs = 50 * u;
+  tl.from(bar, { scaleX: .3, opacity: 0, duration: .6, ease: 'expo.out' }, 0)
+    .to(o, { k: chars.length, duration: chars.length * .11, ease: 'none', onUpdate: () => { const k = Math.round(o.k); q.textContent = chars.slice(0, k).join(''); gsap.set(caret, { x: S.cx - w / 2 + 134 * u + q.offsetWidth }); } }, .5)
+    .to(caret, { opacity: 0, duration: .01, repeat: 7, yoyo: true, repeatDelay: .25 }, .3);
+  const t1 = .7 + chars.length * .11; c.results.forEach((r, i) => { const cd = S.el('card', { w: w * .92, h: 120 * u, y: y0 + (170 + i * 140) * u, bars: false });
+    S.el('ph', { parent: cd, w: 80 * u, h: 80 * u, x: 70 * u, y: 60 * u }); const t = S.title(r, { cls: 'oc', fs: 40 * u, x: S.cx - w * .46 + 140 * u, y: y0 + (170 + i * 140) * u, set: { xPercent: 0 } });
+    tl.from([cd, t], { y: '+=50', opacity: 0, duration: .5, stagger: .03 }, t1 + i * .15); });
+});
+MS.def('chat-thread', { n: 77, name: '聊天对话', en: 'Chat Thread', group: '界面演示', use: '和 AI 的对话过程', sfx: '消息 pop 交替', dur: 5, slots: { msgs: [['u', '帮我写 3 条朋友圈'], ['a', '好的，已按你的风格写好'], ['u', '再口语一点'], ['a', '改好了，开头加了一个问句']] } }, (S, c, tl) => {
+  const u = S.u, n = c.msgs.length, gap = (S.V ? 170 : 130) * u, ys = S.col(n, gap), mw = (S.V ? 860 : 1100) * u, L = S.cx - mw / 2, R = S.cx + mw / 2; let t = .2;
+  c.msgs.forEach(([who, txt], i) => { const me = who === 'u', fs = 38 * u;
+    const b = S.el('card', { cls: me ? 'hi' : '', bars: false, html: '', h: 96 * u, x: me ? R : L, y: ys[i], set: { xPercent: me ? -100 : 0 }, css: { padding: `0 ${36 * u}px`, display: 'flex', alignItems: 'center', borderRadius: 40 * u + 'px' } });
+    const t1 = document.createElement('span'); t1.className = 'm-title' + (me ? '' : ' oc'); t1.style.cssText = `font-size:${fs}px;position:static`; t1.textContent = txt; b.appendChild(t1);
+    S.el('dot', { cls: me ? 'hi' : '', w: 64 * u, h: 64 * u, x: me ? R + 60 * u : L - 60 * u, y: ys[i] });
+    if (!me) { const ty = S.el('card', { bars: false, w: 150 * u, h: 80 * u, x: L, y: ys[i], set: { xPercent: 0 }, css: { borderRadius: 40 * u + 'px' } });
+      const ds = [0, 1, 2].map(k => S.el('dot', { parent: ty, w: 16 * u, h: 16 * u, x: (45 + k * 30) * u, y: 40 * u }));
+      tl.from(ty, { scale: 0, duration: .3, transformOrigin: '0% 50%' }, t).to(ds, { y: '-=10', duration: .2, yoyo: true, repeat: 3, stagger: .08 }, t + .2).to(ty, { opacity: 0, duration: .15 }, t + .8); t += .8; }
+    tl.from(b, { scale: .3, opacity: 0, duration: .45, ease: 'back.out(1.8)', transformOrigin: me ? '100% 100%' : '0% 100%' }, t); t += me ? .55 : .5; });
+});
+MS.def('code-lines', { n: 78, name: '代码逐行', en: 'Code Lines', group: '界面演示', use: '展示脚本 · 配置 · Skill', sfx: '键盘连击', dur: 4.5, slots: { lines: ['skill = load("客户分层官")', 'rows = read("会员.csv")', 'result = skill.run(rows)', 'save(result, "分层结果.csv")'], pick: 2 } }, (S, c, tl) => {
+  const u = S.u, n = c.lines.length, w = (S.V ? 960 : 1240) * u, lh = 76 * u, h = (150 + n * 76) * u, win = screen(S, w, h), x0 = S.cx - w / 2, y0 = S.cy - h / 2 + 120 * u, fs = (S.V ? 34 : 40) * u;
+  tl.from(win, { y: '+=60', opacity: 0, duration: .6 }, 0); let t = .5;
+  c.lines.forEach((ln, i) => { const y = y0 + i * lh + lh / 2;
+    if (i === c.pick) { const mk = S.el('mark', { w: w - 40 * u, h: lh * .9, x: S.cx, y, origin: '0% 50%' }); tl.from(mk, { scaleX: 0, duration: .5 }, .6 + n * .6); }
+    S.label(String(i + 1), { cls: 'oc', fs: fs * .8, x: x0 + 50 * u, y, css: { opacity: .5 } });
+    const e = S.label('', { cls: 'oc', fs, x: x0 + 100 * u, y, set: { xPercent: 0 }, css: { fontFamily: 'ui-monospace,"SF Mono",Menlo,monospace', opacity: 1 } }), a = Array.from(ln), o = { k: 0 };
+    tl.to(o, { k: a.length, duration: .5, ease: 'none', onUpdate: () => e.textContent = a.slice(0, Math.round(o.k)).join('') }, t); t += .6; });
+});
+MS.def('notify-stack', { n: 79, name: '通知堆叠', en: 'Notification Stack', group: '界面演示', use: '消息不断进来 · 自动化在干活', sfx: '通知 ding 连发', dur: 4.5, slots: { items: ['新订单 +1', '客户回复了你', '复购提醒：3 人', '直播预约 +56'], count: 128 } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 860 : 900) * u, h = 130 * u, top = S.cy - (S.V ? 340 : 260) * u, n = c.items.length, cards = [];
+  const badge = S.num('0', { fs: 120 * u, y: S.cy + (S.V ? 420 : 320) * u }), bl = S.label('条消息已自动处理', { fs: 34 * u, y: S.cy + (S.V ? 510 : 400) * u });
+  c.items.forEach((it, i) => { const t = .3 + i * .55, cd = S.el('card', { cls: i === n - 1 ? 'hi' : '', w, h, y: top, bars: false, z: 10 + i });
+    S.el('ph', { parent: cd, w: 76 * u, h: 76 * u, x: 66 * u, y: h / 2 }); const tt = document.createElement('div'); tt.className = 'm-title'; tt.style.cssText = `position:absolute;left:${130 * u}px;top:${h / 2}px;transform:translateY(-50%);font-size:${40 * u}px`; tt.textContent = it; cd.appendChild(tt);
+    tl.from(cd, { y: top - 200 * u, opacity: 0, duration: .5, ease: 'back.out(1.5)' }, t);
+    cards.forEach((p, k) => { const d = cards.length - k; tl.to(p, { y: top + d * 150 * u, scale: 1 - d * .04, opacity: 1 - d * .18, duration: .45, ease: 'power3.out' }, t); }); cards.push(cd); });
+  const o = { v: 0 }; tl.to(o, { v: c.count, duration: 2.4, ease: 'power1.inOut', onUpdate: () => badge.textContent = Math.round(o.v) }, .4).from([badge, bl], { opacity: 0 }, .4);
+});
+MS.def('magnifier', { n: 80, name: '放大镜', en: 'Magnifier', group: '界面演示', use: '看清截图里的一个细节', sfx: '镜头移动 whoosh + click', dur: 4.5, slots: { note: '放大看细节' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 920 : 1300) * u, h = (S.V ? 1200 : 720) * u, L = S.cx - w / 2, T = S.cy - h / 2, R = (S.V ? 200 : 180) * u, K = 2.2;
+  const mk = (parent) => { const c0 = S.el('card', { parent, w, h, bars: false, x: parent ? 0 : S.cx, y: parent ? 0 : S.cy, set: parent ? { xPercent: 0, yPercent: 0 } : {} });
+    S.el('', { parent: c0, w, h: 56 * u, x: w / 2, y: 28 * u, css: { background: 'var(--bar)', opacity: .6 } });
+    const ph = S.el('ph', { parent: c0, w, h: h - 56 * u, x: w / 2, y: 56 * u + (h - 56 * u) / 2, css: { borderRadius: 0 } });
+    for (let i = 0; i < 6; i++) S.el('card', { parent: ph, w: w * .26, h: h * .3, x: w * (.2 + (i % 3) * .3), y: h * (.27 + Math.floor(i / 3) * .4), bars: 3, cls: (i === 4 ? 'hi ' : '') + 'mgray' }); return c0; };
+  const base = mk(); tl.from(base, { opacity: 0, y: '+=60', duration: .6 }, 0);
+  const lens = S.el('', { w: R * 2, h: R * 2, z: 8, css: { borderRadius: '50%', overflow: 'hidden', background: 'var(--bg)', boxShadow: 'var(--card-sh)' } });
+  const inner = mk(lens); gsap.set(inner, { transformOrigin: '0 0', scale: K }); const ring = S.el('ring', { cls: 'hi', w: R * 2 + 12 * u, h: R * 2 + 12 * u, z: 9 });
+  const handle = S.el('line', { cls: 'hi', w: 18 * u, h: 150 * u, z: 9, origin: '50% 0%', set: { rotation: -45 } });
+  const p = { x: L + w * .2, y: T + h * .3 }, put = () => { gsap.set([lens, ring], { x: p.x, y: p.y }); gsap.set(handle, { x: p.x + R * .72, y: p.y + R * .72 + 75 * u }); gsap.set(inner, { x: R - (p.x - L) * K, y: R - (p.y - T) * K }); }; put();
+  const tx = L + w * .5, ty = T + h * .7;
+  tl.from([lens, ring, handle], { scale: 0, opacity: 0, duration: .5, ease: 'back.out(2)' }, .6);
+  (c.path || [[.8, .32], [.5, .7]]).forEach(([fx, fy], i) => tl.to(p, { x: L + w * fx, y: T + h * fy, duration: 1, ease: 'power2.inOut', onUpdate: put }, 1.1 + i));
+  tl.from(S.chip(c.note, { cls: 'hi', fs: 34 * u, h: 76 * u, x: S.V ? S.cx : tx, y: S.V ? T - 70 * u : ty - R - 80 * u, z: 10 }), { scale: 0, duration: .4, ease: 'back.out(2)' }, 3.0);
+});
+MS.def('annotate', { n: 81, name: '圈画标注', en: 'Annotate', group: '界面演示', use: '在截图上圈重点 · 画箭头', sfx: '马克笔划线', slots: { note: '看这里' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 920 : 1240) * u, h = (S.V ? 1100 : 700) * u, win = screen(S, w, h); rows(S, win, w, h, S.V ? 10 : 7);
+  tl.from(win, { opacity: 0, y: '+=60', duration: .6 }, 0); const svg = SVG(S, 5), tx = S.cx + w * .1, ty = S.cy + (S.V ? 60 : 30) * u, rx = 300 * u, ry = 110 * u;
+  const loop = P(svg, 'path', { d: `M${tx - rx},${ty} C${tx - rx},${ty - ry * 1.2} ${tx + rx * 1.05},${ty - ry * 1.15} ${tx + rx},${ty} C${tx + rx * .95},${ty + ry * 1.2} ${tx - rx * 1.1},${ty + ry * 1.1} ${tx - rx * .92},${ty - ry * .25}`, style: `stroke:var(--accent);stroke-width:${8 * u};${ST}` });
+  draw(tl, loop, .8, .9, 'power1.inOut');
+  const ax = S.V ? S.cx - 260 * u : S.cx - w / 2 - 40 * u, ay = S.V ? ty + 420 * u : ty + 280 * u;
+  const ar = P(svg, 'path', { d: `M${ax + 60 * u},${ay - 20 * u} Q${tx - rx * .9},${ay - 10 * u} ${tx - rx * .55},${ty + ry * .95}`, style: `stroke:var(--accent);stroke-width:${7 * u};${ST}` });
+  const hd = P(svg, 'path', { d: `M${tx - rx * .55 - 34 * u},${ty + ry * .95 + 14 * u} L${tx - rx * .55},${ty + ry * .95} L${tx - rx * .55 + 6 * u},${ty + ry * .95 + 40 * u}`, style: `stroke:var(--accent);stroke-width:${7 * u};${ST}` });
+  draw(tl, ar, 1.7, .6); draw(tl, hd, 2.25, .2);
+  tl.from(S.chip(c.note, { cls: 'hi', fs: 38 * u, h: 84 * u, x: ax, y: ay, z: 6 }), { scale: 0, rotation: -8, duration: .45, ease: 'back.out(2.4)' }, 1.5);
+});
+
+// ================= 结构图（82–87）
+MS.def('mind-map', { n: 82, name: '思维导图', en: 'Mind Map', group: '结构图', use: '一个主题拆出几个方向', sfx: '分支 pop 连发', slots: { center: '私域运营', nodes: ['分层', '触达', '成交', '复购', '内容', '复盘'] } }, (S, c, tl) => {
+  const u = S.u, n = c.nodes.length, rx = (S.V ? 330 : 560) * u, ry = (S.V ? 560 : 300) * u, svg = SVG(S), ctr = S.chip(c.center, { cls: 'hi', fs: 52 * u, h: 120 * u, z: 3 });
+  tl.from(ctr, { scale: 0, duration: .5, ease: 'back.out(2)' }, .1);
+  c.nodes.forEach((t, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = S.cx + rx * Math.cos(a), y = S.cy + ry * Math.sin(a);
+    const l = P(svg, 'path', { d: `M${S.cx},${S.cy} Q${S.cx + (x - S.cx) * .5},${S.cy} ${x},${y}`, style: `stroke:var(--line);stroke-width:${4 * u};${ST}` }); draw(tl, l, .5 + i * .12, .5);
+    tl.from(S.chip(t, { fs: 38 * u, h: 86 * u, x, y, z: 2 }), { scale: 0, duration: .4, ease: 'back.out(2.2)' }, .85 + i * .12); });
+});
+MS.def('tree', { n: 83, name: '树状层级', en: 'Org Tree', group: '结构图', use: '组织架构 · 分工 · 层级', sfx: '逐层 click', dur: 4.5, slots: { root: 'AI 员工团队', kids: ['运营', '销售', '客服'], leaves: [['分层', '触达'], ['话术', '跟进'], ['答疑', '回访']] } }, (S, c, tl) => {
+  const u = S.u, n = c.kids.length, kg = (S.V ? 330 : 520) * u, lg = (S.V ? 150 : 200) * u, y0 = S.cy - (S.V ? 380 : 300) * u, y1 = S.cy, y2 = S.cy + (S.V ? 380 : 300) * u, xs = S.row(n, kg), svg = SVG(S);
+  const rt = S.chip(c.root, { cls: 'hi', fs: 46 * u, h: 104 * u, y: y0, z: 2 }); tl.from(rt, { scale: 0, duration: .45, ease: 'back.out(2)' }, .1);
+  const elbow = (x1, ya, x2, yb) => `M${x1},${ya} L${x1},${(ya + yb) / 2} L${x2},${(ya + yb) / 2} L${x2},${yb}`;
+  xs.forEach((x, i) => { draw(tl, P(svg, 'path', { d: elbow(S.cx, y0 + 52 * u, x, y1 - 46 * u), style: `stroke:var(--line);stroke-width:${4 * u};${ST}` }), .5, .5);
+    tl.from(S.chip(c.kids[i], { fs: 40 * u, h: 92 * u, x, y: y1, z: 2 }), { scale: 0, duration: .4, ease: 'back.out(2)' }, .9 + i * .1);
+    const lx = [x - lg / 2, x + lg / 2]; (c.leaves[i] || []).forEach((lf, k) => { draw(tl, P(svg, 'path', { d: elbow(x, y1 + 46 * u, lx[k], y2 - 36 * u), style: `stroke:var(--line);stroke-width:${3 * u};${ST}` }), 1.4 + i * .1, .4);
+      tl.from(S.el('card', { w: lg * .86, h: 72 * u, x: lx[k], y: y2, bars: false, html: `<div class="m-label oc" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:${30 * u}px">${lf}</div>` }), { y: '+=40', opacity: 0, duration: .4 }, 1.8 + i * .1 + k * .05); }); });
+});
+MS.def('venn', { n: 84, name: '韦恩图', en: 'Venn', group: '结构图', use: '几件事的交集 · 稀缺能力', sfx: '靠拢 whoosh + 交集 pop', slots: { sets: ['懂业务', '懂 AI', '懂工具'], center: '能落地' } }, (S, c, tl) => {
+  const u = S.u, R = (S.V ? 290 : 260) * u, d = R * .62, n = c.sets.length;
+  c.sets.forEach((t, i) => { const a = -Math.PI / 2 + 2 * Math.PI * i / n, x = S.cx + d * Math.cos(a), y = S.cy + d * Math.sin(a) + (S.V ? 0 : 30 * u);
+    const r = S.el('ring', { w: R * 2, h: R * 2, x, y, css: { background: 'var(--mark)', opacity: .8 } }), lx = S.cx + d * 1.7 * Math.cos(a), ly = S.cy + d * 1.7 * Math.sin(a) + (S.V ? 0 : 30 * u);
+    tl.from(r, { x: S.cx + d * 3.2 * Math.cos(a), y: S.cy + d * 3.2 * Math.sin(a), opacity: 0, duration: .9, ease: 'power3.out' }, .1 + i * .1).from(S.title(t, { fs: 50 * u, x: lx, y: ly }), { opacity: 0 }, .8 + i * .1); });
+  tl.from(S.chip(c.center, { cls: 'hi', fs: 44 * u, h: 96 * u, y: S.cy + (S.V ? 0 : 30 * u) }), { scale: 0, duration: .5, ease: 'back.out(2.6)' }, 1.5);
+});
+MS.def('quadrant', { n: 85, name: '四象限', en: 'Quadrant', group: '结构图', use: '分类 · 优先级 · 定位', sfx: '轴线 swish + 落点 tick', dur: 4.5, slots: { x: ['低价值', '高价值'], y: ['低频', '高频'], quads: ['重点维护', '激活', '放一放', '培养'], pick: 0 } }, (S, c, tl) => {
+  const u = S.u, A = (S.V ? 440 : 420) * u, ax = S.el('line', { w: A * 2, h: 4 * u }), ay = S.el('line', { w: 4 * u, h: A * 2 });
+  tl.from(ax, { scaleX: 0, duration: .6, ease: 'expo.out' }, .1).from(ay, { scaleY: 0, duration: .6, ease: 'expo.out' }, .2);
+  [[c.x[0], S.cx - A, S.cy + 40 * u], [c.x[1], S.cx + A, S.cy + 40 * u], [c.y[1], S.cx, S.cy - A - 40 * u], [c.y[0], S.cx, S.cy + A + 40 * u]].forEach(([t, x, y], i) => tl.from(S.label(t, { fs: 30 * u, x: x + (i === 0 ? 60 * u : i === 1 ? -60 * u : 0), y }), { opacity: 0 }, .5));
+  const qp = [[1, -1], [-1, -1], [-1, 1], [1, 1]], r = S.rand;
+  qp.forEach(([sx, sy], i) => { const x = S.cx + sx * A / 2, y = S.cy + sy * A / 2, hi = i === c.pick;
+    if (hi) tl.from(S.el('mark', { w: A - 16 * u, h: A - 16 * u, x, y }), { opacity: 0, duration: .5 }, 2.2);
+    tl.from(S.title(c.quads[i], { fs: 44 * u, x, y: y - A * .32, cls: hi ? 'm-hi' : '' }), { opacity: 0, y: '+=20' }, .7 + i * .1);
+    for (let k = 0; k < 5; k++) { const d = S.el('dot', { cls: hi ? 'hi' : '', w: 22 * u, h: 22 * u, x: x + (r() - .5) * A * .7, y: y + (r() - .3) * A * .5 }); tl.from(d, { x: S.cx, y: S.cy, opacity: 0, duration: .7, ease: 'power3.out' }, 1.1 + (i * 5 + k) * .03); } });
+});
+MS.def('pyramid', { n: 86, name: '金字塔', en: 'Pyramid', group: '结构图', use: '层层递进 · 底层逻辑', sfx: '堆叠 thud × 层数', dur: 4.5, slots: { layers: ['工具', '流程', '数据', '组织', '战略'] } }, (S, c, tl) => {
+  const u = S.u, n = c.layers.length, h = (S.V ? 170 : 130) * u, gap = 14 * u, Wb = (S.V ? 940 : 1100) * u, ys = S.col(n, h + gap).reverse();
+  c.layers.forEach((t, i) => { const wb = Wb * (1 - i / n), wt = Wb * (1 - (i + 1) / n), k = (wb - wt) / 2 / wb * 100, top = i === n - 1;
+    const b = S.el('card', { cls: top ? 'hi' : '', bars: false, w: wb, h, y: ys[i], css: { borderRadius: 0, clipPath: `polygon(${k}% 0,${100 - k}% 0,100% 100%,0 100%)` } });
+    const tt = S.title(t, { cls: 'oc', fs: (top ? 40 : 46) * u, y: ys[i] + (top ? 18 * u : 0) });
+    tl.from([b, tt], { y: '-=' + 300 * u, opacity: 0, duration: .55, ease: 'bounce.out' }, .2 + i * .35); });
+});
+MS.def('cycle', { n: 87, name: '循环飞轮', en: 'Cycle', group: '结构图', use: '闭环 · 增长飞轮', sfx: '转动 whoosh + 节点 tick', dur: 4.5, slots: { steps: ['发内容', '加私域', '做成交', '促复购'], center: '增长飞轮' } }, (S, c, tl) => {
+  const u = S.u, n = c.steps.length, R = (S.V ? 340 : 320) * u, svg = SVG(S), g = svg.parentNode, pos = i => { const a = -Math.PI / 2 + 2 * Math.PI * i / n; return [S.cx + R * Math.cos(a), S.cy + R * Math.sin(a), a]; };
+  for (let i = 0; i < n; i++) { const a0 = -Math.PI / 2 + 2 * Math.PI * i / n + .32, a1 = -Math.PI / 2 + 2 * Math.PI * (i + 1) / n - .32;
+    const p0 = [S.cx + R * Math.cos(a0), S.cy + R * Math.sin(a0)], p1 = [S.cx + R * Math.cos(a1), S.cy + R * Math.sin(a1)];
+    const arc = P(svg, 'path', { d: `M${p0} A${R},${R} 0 0 1 ${p1}`, style: `stroke:var(--line);stroke-width:${6 * u};${ST}` }); draw(tl, arc, .5 + i * .2, .4);
+    const ah = a1, tx = -Math.sin(ah), ty = Math.cos(ah), s = 18 * u, hd = P(svg, 'path', { d: `M${p1[0] - tx * s + Math.cos(ah) * s * .7},${p1[1] - ty * s + Math.sin(ah) * s * .7} L${p1} L${p1[0] - tx * s - Math.cos(ah) * s * .7},${p1[1] - ty * s - Math.sin(ah) * s * .7}`, style: `stroke:var(--line);stroke-width:${6 * u};${ST}` });
+    tl.from(hd, { opacity: 0, duration: .1 }, .85 + i * .2); }
+  const chips = c.steps.map((t, i) => { const [x, y] = pos(i), e = S.chip(t, { fs: 38 * u, h: 88 * u, x, y, z: 2 }); tl.from(e, { scale: 0, duration: .4, ease: 'back.out(2)' }, .2 + i * .12); return e; });
+  tl.from(S.title(c.center, { fs: 70 * u }), { opacity: 0, scale: .8, duration: .5 }, 1.3);
+  chips.forEach((e, i) => { const h = S.hiOf(e); tl.to(h, { opacity: 1, duration: .15 }, 1.8 + i * .45).to(h, { opacity: 0, duration: .25 }, 2.3 + i * .45); });
+  const last = S.hiOf(chips[0]); tl.to(last, { opacity: 1, duration: .15 }, 1.8 + n * .45);
+});
+
+// ================= 对比（88–90）
+MS.def('versus', { n: 88, name: 'VS 对决', en: 'Versus', group: '对比', use: '两种做法正面对比', sfx: '两侧 slam + VS 冲击', dur: 4.5, slots: { a: '传统做法', b: 'AI 做法', ai: ['3 天', '靠人工', '凭经验'], bi: ['30 分钟', '自动跑', '看数据'] } }, (S, c, tl) => {
+  const u = S.u, V = S.V, pw = V ? S.W - 120 * u : S.W / 2 - 120 * u, ph = V ? S.H / 2 - 220 * u : S.H - 220 * u;
+  const pA = V ? [S.cx, S.cy - ph / 2 - 40 * u] : [S.cx - pw / 2 - 40 * u, S.cy], pB = V ? [S.cx, S.cy + ph / 2 + 40 * u] : [S.cx + pw / 2 + 40 * u, S.cy];
+  const side = (p, t, items, hi, from) => { const cd = S.el('card', { cls: hi ? 'hi' : '', bars: false, w: pw, h: ph, x: p[0], y: p[1] });
+    const tt = S.title(t, { fs: 64 * u, x: p[0], y: p[1] - ph / 2 + 100 * u, cls: hi ? 'm-hi' : 'oc' });
+    const its = items.map((s, i) => S.title(s, { fs: 54 * u, x: p[0], y: p[1] - ph / 2 + (V ? 200 : 250) * u + i * (V ? 92 : 120) * u, cls: 'oc' }));
+    tl.from(cd, Object.assign({ opacity: 0, duration: .55, ease: 'power4.out' }, from), .1).from([tt, ...its], { opacity: 0, y: '+=24', stagger: .12, duration: .4 }, .8 + (hi ? .5 : 0)); return cd; };
+  const A = side(pA, c.a, c.ai, false, V ? { y: '-=' + 400 * u } : { x: '-=' + 600 * u }); side(pB, c.b, c.bi, true, V ? { y: '+=' + 400 * u } : { x: '+=' + 600 * u });
+  const vs = S.num('VS', { fs: 150 * u, z: 5 });
+  tl.from(vs, { scale: 4, opacity: 0, duration: .4, ease: 'power4.in' }, .6).to(S.root, { x: 14 * u, duration: .05, yoyo: true, repeat: 5 }, 1.0).to(A, { opacity: .5, duration: .5 }, 2.6);
+});
+MS.def('balance', { n: 89, name: '天平倾斜', en: 'Balance', group: '对比', use: '权衡 · 哪边更重', sfx: '砝码 thud + 吱呀', dur: 4.5, slots: { left: '人工成本', right: 'AI 效率', items: ['省时间', '省人力', '可复制'] } }, (S, c, tl) => {
+  const u = S.u, L = (S.V ? 380 : 480) * u, by = S.cy - (S.V ? 120 : 60) * u, beam = S.el('line', { w: L * 2, h: 12 * u, y: by }), post = S.el('card', { bars: false, w: 140 * u, h: 300 * u, y: by + 160 * u, css: { clipPath: 'polygon(50% 0,100% 100%,0 100%)', borderRadius: 0 } });
+  S.el('dot', { cls: 'hi', w: 30 * u, h: 30 * u, y: by, z: 3 });
+  const pan = (t, hi) => { const p = S.el('card', { cls: hi ? 'hi' : '', bars: false, w: 280 * u, h: 70 * u, css: { borderRadius: `0 0 ${40 * u}px ${40 * u}px` } }), s = S.el('line', { w: 4 * u, h: 120 * u, origin: '50% 0%' }), l = S.title(t, { fs: 44 * u, cls: hi ? 'm-hi' : '' }); return [p, s, l]; };
+  const PL = pan(c.left), PR = pan(c.right, true), o = { a: 0 }, ws = c.items.map(t => S.chip(t, { cls: 'hi', fs: 30 * u, h: 64 * u, z: 4 }));
+  const put = () => { const a = o.a * Math.PI / 180, ex = Math.cos(a) * L, ey = Math.sin(a) * L; gsap.set(beam, { rotation: o.a });
+    [[PL, -1], [PR, 1]].forEach(([[p, s, l], k]) => { const x = S.cx + k * ex, y = by + k * ey; gsap.set(s, { x, y: y + 60 * u }); gsap.set(p, { x, y: y + 150 * u }); gsap.set(l, { x, y: y + 260 * u }); });
+    ws.forEach((w, i) => w._on && gsap.set(w, { x: S.cx + ex + (i - 1) * 0 , y: by + ey + 80 * u - i * 70 * u })); }; put();
+  tl.from([beam, post], { opacity: 0, duration: .5 }, 0).from([...PL, ...PR], { opacity: 0, duration: .5 }, .2);
+  ws.forEach((w, i) => { const t = .9 + i * .5; gsap.set(w, { x: S.cx + L, y: -100 * u, opacity: 0 });
+    tl.to(w, { opacity: 1, duration: .01 }, t).to(w, { y: () => by + Math.sin(o.a * Math.PI / 180) * L + 80 * u - i * 70 * u, duration: .45, ease: 'bounce.out', onComplete: () => { w._on = true; } }, t)
+      .call(() => { w._on = true; }, null, t + .45).call(() => { w._on = false; }, null, t - .01)
+      .to(o, { a: 6 * (i + 1), duration: .6, ease: 'back.out(2)', onUpdate: put }, t + .35); });
+});
+MS.def('split-screen', { n: 90, name: '分屏并列', en: 'Split Screen', group: '对比', use: '同一件事的几个画面同时看', sfx: '分割 swish × 次数', dur: 4, slots: { labels: ['写文案', '做海报', '剪视频'] } }, (S, c, tl) => {
+  const u = S.u, n = c.labels.length, V = S.V, g = 16 * u, span = (V ? S.H : S.W) - g * (n + 1), sz = span / n;
+  c.labels.forEach((t, i) => { const pos = g + sz / 2 + i * (sz + g), w = V ? S.W - 2 * g : sz, h = V ? sz : S.H - 2 * g, x = V ? S.cx : pos, y = V ? pos : S.cy;
+    const p = S.el('ph', { w, h, x, y }); const k = S.chip(t, { cls: i === n - 1 ? 'hi' : '', fs: 36 * u, h: 80 * u, x, y: V ? y + h / 2 - 70 * u : S.H - 140 * u });
+    tl.from(p, V ? { xPercent: i % 2 ? 60 : -160, duration: .7, ease: 'expo.out' } : { yPercent: i % 2 ? 60 : -160, duration: .7, ease: 'expo.out' }, .1 + i * .25)
+      .from(k, { scale: 0, duration: .35, ease: 'back.out(2)' }, .6 + i * .25).to(p, { scale: 1.04, duration: 2.6, ease: 'none' }, .8 + i * .25); });
+});
+
+// ================= 转场（91–97）
+MS.def('iris', { n: 91, name: '光圈收放', en: 'Iris', group: '转场', use: '老电影式的收尾 · 聚焦到一点', sfx: '机械 click + whoosh', slots: { a: '上一章', b: '下一章' } }, (S, c, tl) => {
+  const u = S.u, A = S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }), ta = S.title(c.a, { fs: 110 * u }), B = S.el('card', { bars: false, w: S.W, h: S.H, css: { borderRadius: 0, clipPath: 'circle(0% at 50% 50%)' } }), tb = S.title(c.b, { fs: 130 * u, cls: 'oc' });
+  const ring = S.el('ring', { cls: 'hi', w: S.W * 1.3, h: S.W * 1.3, z: 3 });
+  tl.from(ta, { opacity: 0, scale: .9 }, .1).fromTo(A, { clipPath: 'circle(80% at 50% 50%)' }, { clipPath: 'circle(0% at 50% 50%)', duration: 1, ease: 'power3.inOut' }, .9).to(ta, { scale: .3, opacity: 0, duration: .9, ease: 'power3.in' }, .9)
+    .fromTo(ring, { scale: 1 }, { scale: 0, duration: 1, ease: 'power3.inOut' }, .9).to(ring, { opacity: 0, duration: .1 }, 1.9)
+    .to(B, { clipPath: 'circle(80% at 50% 50%)', duration: 1, ease: 'power3.inOut' }, 2.0).from(tb, { scale: .6, opacity: 0, duration: .7, ease: 'back.out(1.8)' }, 2.4);
+});
+MS.def('blinds', { n: 92, name: '百叶窗', en: 'Blinds', group: '转场', use: '节奏感强的换页', sfx: '连续 flick', slots: { title: '换个角度看' } }, (S, c, tl) => {
+  const u = S.u, n = S.V ? 7 : 9, V = S.V, sz = (V ? S.H : S.W) / n; S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0 } }); S.root.style.perspective = 2000 * u + 'px';
+  const ss = Array.from({ length: n }, (_, i) => S.el('card', { bars: false, w: V ? S.W : sz + 1, h: V ? sz + 1 : S.H, x: V ? S.cx : sz / 2 + i * sz, y: V ? sz / 2 + i * sz : S.cy, css: { borderRadius: 0, border: 'none', boxShadow: 'none' } }));
+  tl.from(ss, V ? { rotationX: 90, duration: .6, stagger: .07, ease: 'power3.out' } : { rotationY: -90, duration: .6, stagger: .07, ease: 'power3.out' }, .5);
+  tl.from(S.title(c.title, { fs: 120 * u, cls: 'oc', z: 3 }), { y: '+=50', opacity: 0, duration: .6 }, 1.4 + n * .03);
+});
+MS.def('glitch', { n: 93, name: '故障错位', en: 'Glitch Slices', group: '转场', use: '系统升级 · 出 bug · 反转', sfx: '数字故障 bzzt', slots: { a: '旧系统', b: '系统升级' } }, (S, c, tl) => {
+  const u = S.u, K = 8, mk = (t, hi) => { const g = S.el('', { w: S.W, h: S.H }); S.el('card', { parent: g, bars: 4, w: (S.V ? 860 : 1100) * u, h: (S.V ? 900 : 560) * u, x: S.cx, y: S.cy - 40 * u, cls: hi ? 'hi' : '' });
+    S.title(t, { parent: g, fs: 120 * u, x: S.cx, y: S.cy + (S.V ? 560 : 360) * u, cls: hi ? 'm-hi' : '' }); return g; };
+  const A = mk(c.a), B = mk(c.b, true); gsap.set(B, { opacity: 0 }); tl.from(A, { opacity: 0, duration: .4 }, 0);
+  const r = S.rand, sl = [];
+  for (let k = 0; k < K; k++) { [A, B].forEach((G, j) => { const s = G.cloneNode(true); s.style.clipPath = `inset(${k * 100 / K}% 0 ${100 - (k + 1) * 100 / K}% 0)`; S.root.appendChild(s); gsap.set(s, { x: S.cx, y: S.cy, xPercent: -50, yPercent: -50, opacity: 0 }); sl.push([s, j]); }); }
+  const t0 = 1.0; tl.set(A, { opacity: 0 }, t0);
+  sl.forEach(([s, j], i) => { tl.set(s, { opacity: j ? 0 : 1 }, t0);
+    for (let f = 0; f < 6; f++) tl.set(s, { x: S.cx + (r() - .5) * 160 * u * (f < 5 ? 1 : 0), opacity: f < 3 ? (j ? 0 : 1) : (j ? 1 : 0) }, t0 + f * .07);
+    tl.set(s, { opacity: 0 }, t0 + .5); });
+  tl.set(B, { opacity: 1 }, t0 + .5).fromTo(B, { x: S.cx + 12 * u }, { x: S.cx, duration: .08, ease: 'steps(2)', repeat: 2 }, t0 + .55);
+});
+MS.def('impact-shake', { n: 94, name: '冲击震屏', en: 'Impact Shake', group: '转场', use: '重磅结论 · 炸场', sfx: '重击 boom + 低频', slots: { title: '效果翻倍' } }, (S, c, tl) => {
+  const u = S.u, n = Array.from(c.title).length, fs = Math.min(220 * u, S.W * .85 / n), t = S.title(c.title, { fs, z: 4 }), r = S.rand;
+  const ring = S.el('ring', { cls: 'hi', w: 200 * u, h: 200 * u }), dots = Array.from({ length: 18 }, () => S.el('dot', { cls: r() > .5 ? 'hi' : '', w: 16 * u, h: 16 * u }));
+  tl.fromTo(t, { scale: 3.2, opacity: 0 }, { scale: 1, opacity: 1, duration: .35, ease: 'power4.in' }, .3)
+    .fromTo(ring, { scale: .2, opacity: 1 }, { scale: 9, opacity: 0, duration: .8, ease: 'power2.out' }, .65);
+  dots.forEach((d, i) => { const a = 2 * Math.PI * i / 18 + r() * .3, R = (300 + r() * 500) * u; tl.fromTo(d, { x: S.cx, y: S.cy, opacity: 1 }, { x: S.cx + Math.cos(a) * R, y: S.cy + Math.sin(a) * R, opacity: 0, duration: .9, ease: 'power3.out' }, .65); });
+  [[26, -18], [-22, 14], [16, 20], [-10, -8], [6, 4], [0, 0]].forEach(([x, y], i) => tl.to(S.root, { x: x * u, y: y * u, duration: .05, ease: 'none' }, .65 + i * .05));
+});
+MS.def('freeze-frame', { n: 95, name: '定格', en: 'Freeze Frame', group: '转场', use: '「注意这一刻」· 停下来讲', sfx: '快门 click + 停顿', dur: 4.5, slots: { label: '注意这一帧' } }, (S, c, tl) => {
+  const u = S.u, g = S.el('', { w: S.W, h: S.H, z: 2 }), r = S.rand, fr = S.el('card', { bars: false, w: S.W * .78 + 40 * u, h: S.H * .78 + 120 * u, z: 1, css: { opacity: 0 } });
+  S.el('ph', { parent: g, w: S.W, h: S.H, x: S.cx, y: S.cy, css: { borderRadius: 0 } });
+  const ms = Array.from({ length: 6 }, (_, i) => S.el(i % 2 ? 'chip' : 'card', { parent: g, bars: 2, w: (i % 2 ? 160 : 300) * u, h: (i % 2 ? 60 : 200) * u, x: -200 * u, y: S.H * (.15 + i * .14), text: i % 2 ? '' : undefined }));
+  ms.forEach((m, i) => tl.fromTo(m, { x: -300 * u }, { x: S.W + 300 * u, duration: 2.4 - i * .1, ease: 'none' }, i * .12));
+  const tf = 1.4; tl.call(() => {}, null, tf); tl.getChildren().forEach(ch => { if (ch.startTime() < tf && ch.endTime() > tf) { const k = tf - ch.startTime(); ch.duration(k); } });
+  tl.to(g, { scale: .78, rotation: -2.5, duration: .6, ease: 'power3.out' }, tf).to(fr, { opacity: 1, rotation: -2.5, y: S.cy + 40 * u, duration: .6, ease: 'power3.out' }, tf)
+    .from(S.chip(c.label, { cls: 'hi', fs: 40 * u, h: 90 * u, y: S.cy + S.H * .39 + 10 * u, z: 5 }), { scale: 0, rotation: 6, duration: .45, ease: 'back.out(2.4)' }, tf + .5);
+});
+MS.def('carousel-3d', { n: 96, name: '3D 轮播', en: '3D Carousel', group: '转场', use: '一组卡片轮流看 · 产品矩阵', sfx: '转盘 tick × 次数', dur: 5, slots: { items: ['选题', '脚本', '拍摄', '剪辑', '发布', '复盘'] } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, cw = (S.V ? 460 : 420) * u, ch = (S.V ? 620 : 520) * u, R = cw / 2 / Math.tan(Math.PI / n) + 60 * u; S.root.style.perspective = 2600 * u + 'px';
+  const ring = S.el('', { w: 0, h: 0, z: 2, css: { transformStyle: 'preserve-3d' }, set: { z: -R } });
+  const cs = c.items.map((t, i) => { const cd = S.el('card', { parent: ring, bars: false, w: cw, h: ch, x: 0, y: 0, set: { rotationY: i * 360 / n, transformOrigin: `50% 50% ${-R}px`, z: R } });
+    S.el('ph', { parent: cd, w: cw - 40 * u, h: ch * .55, x: cw / 2, y: ch * .35 }); const tt = document.createElement('div'); tt.className = 'm-title'; tt.style.cssText = `position:absolute;left:0;right:0;top:${ch * .72}px;font-size:${56 * u}px`; tt.textContent = t; cd.appendChild(tt); return cd; });
+  tl.from(ring, { rotationX: -30, opacity: 0, duration: .8 }, 0);
+  for (let k = 1; k <= Math.min(n, 4); k++) tl.to(ring, { rotationY: -k * 360 / n, duration: .7, ease: 'back.inOut(1.4)' }, .4 + k * .95);
+});
+MS.def('film-strip', { n: 97, name: '胶片条', en: 'Film Strip', group: '转场', use: '回顾 · 一组画面快速划过', sfx: '放映机 rattle', dur: 4, slots: { title: '回顾一下', n: 9, pick: 6 } }, (S, c, tl) => {
+  const u = S.u, V = S.V, fw = (V ? 520 : 460) * u, fh = (V ? 360 : 320) * u, step = (V ? fh : fw) + 40 * u, n = c.n;
+  const strip = S.el('card', { bars: false, w: V ? fw + 160 * u : step * n + 200 * u, h: V ? step * n + 200 * u : fh + 160 * u, set: V ? { yPercent: 0, y: 0 } : { xPercent: 0, x: 0 } });
+  for (let i = 0; i < n; i++) { const p = 100 * u + step / 2 + i * step; S.el('ph', { parent: strip, cls: i === c.pick ? 'hi' : '', w: fw, h: fh, x: V ? fw / 2 + 80 * u : p, y: V ? p : fh / 2 + 80 * u, css: i === c.pick ? { outline: 'var(--hi-bd)' } : {} });
+    for (let k = 0; k < 3; k++) [0, 1].forEach(sd => S.el('', { parent: strip, w: 26 * u, h: 18 * u, css: { background: 'var(--bg)', borderRadius: 4 * u + 'px' }, x: V ? (sd ? fw + 130 * u : 30 * u) : p - step / 3 + k * step / 3, y: V ? p - step / 3 + k * step / 3 : (sd ? fh + 130 * u : 30 * u) })); }
+  const target = (V ? S.cy : S.cx) - (100 * u + step / 2 + c.pick * step), startP = (V ? S.H : S.W) + 100 * u;
+  tl.fromTo(strip, V ? { y: startP, x: S.cx - (fw + 160 * u) / 2 } : { x: startP, y: S.cy - (fh + 160 * u) / 2 }, V ? { y: target, duration: 2.2, ease: 'expo.out' } : { x: target, duration: 2.2, ease: 'expo.out' }, .1);
+  gsap.set(strip, V ? { xPercent: 0 } : { yPercent: 0 });
+  tl.from(S.title(c.title, { fs: 80 * u, y: V ? S.cy + fh / 2 + 140 * u : S.cy + fh / 2 + 160 * u, z: 3 }), { opacity: 0, y: '+=30' }, 2.0);
+});
+
+// ================= 粒子装饰（98–101）
+MS.def('particles-text', { n: 98, name: '粒子聚字', en: 'Particles to Text', group: '粒子装饰', use: '品牌名 · 关键词登场', sfx: '粒子 shimmer + 定格', dur: 4.5, slots: { text: '聚沙成塔' } }, (S, c, tl) => {
+  const u = S.u, n = Array.from(c.text).length, fs = Math.min(260 * u, S.W * .8 / n), cv = document.createElement('canvas'), W = Math.ceil(fs * n * 1.1), H = Math.ceil(fs * 1.3); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'); x.font = `900 ${fs}px "Noto Sans CJK SC","Noto Sans SC",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(c.text, W / 2, H / 2);
+  const d = x.getImageData(0, 0, W, H).data, pts = [], st = Math.max(5, Math.round(fs / 22));
+  for (let y = 0; y < H; y += st) for (let xx = 0; xx < W; xx += st) if (d[(y * W + xx) * 4 + 3] > 128) pts.push([xx, y]);
+  const r = S.rand, sz = st * .8, lim = pts.filter((_, i) => i % Math.ceil(pts.length / 900) === 0);
+  lim.forEach(([px, py], i) => { const e = S.el('dot', { cls: r() > .82 ? 'hi' : '', w: sz, h: sz, x: S.cx - W / 2 + px, y: S.cy - H / 2 + py });
+    tl.from(e, { x: r() * S.W, y: r() * S.H, opacity: 0, scale: r() * 2, duration: 1.4 + r() * .6, ease: 'power3.inOut' }, r() * .5); });
+  const t = S.title(c.text, { fs, z: 3, css: { fontFamily: '"Noto Sans CJK SC","Noto Sans SC",sans-serif', fontWeight: 900 } }); tl.from(t, { opacity: 0, duration: .6 }, 2.4);
+  tl.from(S.el('line', { cls: 'hi', w: W * .6, h: 6 * u, y: S.cy + H * .55, origin: '50% 50%' }), { scaleX: 0, duration: .5 }, 2.7);
+});
+MS.def('confetti', { n: 99, name: '彩纸庆祝', en: 'Confetti', group: '粒子装饰', use: '达成 · 里程碑 · 好消息', sfx: '礼炮 pop + 欢呼', slots: { title: '目标达成' } }, (S, c, tl) => {
+  const u = S.u, r = S.rand, roles = ['card', 'chip', 'dot', 'line'];
+  const t = S.title(c.title, { fs: Math.min(160 * u, S.W * .8 / Array.from(c.title).length), z: 3 }); tl.fromTo(t, { scale: .3, opacity: 0 }, { scale: 1, opacity: 1, duration: .5, ease: 'back.out(2.6)' }, .35);
+  [-1, 1].forEach(side => { for (let i = 0; i < 40; i++) { const ro = roles[i % 4], e = S.el(ro, { cls: r() > .45 ? 'hi' : '', bars: false, w: (10 + r() * 16) * u, h: (18 + r() * 22) * u, x: S.cx + side * S.W * .42, y: S.H + 40 * u, css: { borderRadius: ro === 'dot' ? '50%' : 3 * u + 'px', boxShadow: 'none' } });
+    const tx = S.cx + side * S.W * .42 - side * (r() * S.W * .7), peak = S.H * (.08 + r() * .3), t0 = .2 + r() * .15, up = .7 + r() * .3;
+    tl.to(e, { x: tx, duration: up + 2, ease: 'power1.out' }, t0).to(e, { y: peak, duration: up, ease: 'power2.out' }, t0).to(e, { y: S.H + 60 * u, duration: 2.2, ease: 'power1.in' }, t0 + up)
+      .to(e, { rotation: (r() - .5) * 1440, rotationX: r() * 720, duration: up + 2.2, ease: 'none' }, t0); } });
+});
+MS.def('constellation', { n: 100, name: '光点连线', en: 'Constellation', group: '粒子装饰', use: '连接 · 网络效应 · 生态', sfx: '连线 tick 连发', slots: { title: '连接每一个触点', hub: 'AI 中台' } }, (S, c, tl) => {
+  const u = S.u, r = S.rand, N = 26, svg = SVG(S), pts = Array.from({ length: N }, () => [S.W * (.08 + r() * .84), S.H * (.1 + r() * .7)]);
+  pts.forEach((p, i) => { const e = S.el('dot', { w: (10 + r() * 10) * u, h: (10 + r() * 10) * u, x: p[0], y: p[1] }); tl.from(e, { scale: 0, duration: .3 }, r() * .6);
+    const near = pts.map((q, j) => [Math.hypot(q[0] - p[0], q[1] - p[1]), j]).sort((a, b) => a[0] - b[0]).slice(1, 3);
+    near.forEach(([, j]) => { if (j < i) return; const l = P(svg, 'line', { x1: p[0], y1: p[1], x2: pts[j][0], y2: pts[j][1], style: `stroke:var(--line);stroke-width:${2 * u}` }); draw(tl, l, .6 + r() * 1.2, .5); }); });
+  const hub = [S.cx, S.cy - 40 * u]; pts.slice(0, 8).forEach((p, i) => { const l = P(svg, 'line', { x1: hub[0], y1: hub[1], x2: p[0], y2: p[1], style: `stroke:var(--accent);stroke-width:${3 * u};opacity:.8` }); draw(tl, l, 1.9 + i * .06, .5); });
+  tl.from(S.chip(c.hub, { cls: 'hi', fs: 42 * u, h: 96 * u, x: hub[0], y: hub[1], z: 3 }), { scale: 0, duration: .5, ease: 'back.out(2.4)' }, 1.8)
+    .from(S.title(c.title, { fs: 70 * u, y: S.H - (S.V ? 360 : 140) * u, z: 3 }), { opacity: 0, y: '+=30' }, 2.4);
+});
+MS.def('ripple', { n: 101, name: '波纹扩散', en: 'Ripple', group: '粒子装饰', use: '一个动作带来连锁反应', sfx: '水滴 drip + 扩散', dur: 4.5, slots: { center: '一条内容', items: ['点赞', '转发', '私信', '成交'] } }, (S, c, tl) => {
+  const u = S.u, ctr = S.chip(c.center, { cls: 'hi', fs: 44 * u, h: 100 * u, z: 3 }), n = c.items.length, step = (S.V ? 120 : 110) * u;
+  tl.from(ctr, { scale: 0, duration: .45, ease: 'back.out(2.4)' }, .2);
+  for (let k = 0; k < 4; k++) { const rg = S.el('ring', { w: 200 * u, h: 200 * u }); tl.fromTo(rg, { scale: .5, opacity: .9 }, { scale: S.V ? 8.5 : 7, opacity: 0, duration: 2.4, ease: 'power1.out' }, .5 + k * .6); }
+  c.items.forEach((t, i) => { const a = -Math.PI / 2 + Math.PI / 4 + 2 * Math.PI * i / n, R = (S.V ? 300 : 260) * u + i * step * .9, x = S.cx + R * Math.cos(a) * (S.V ? .9 : 1.5), y = S.cy + R * Math.sin(a) * (S.V ? 1.3 : .8);
+    tl.from(S.chip(t, { fs: 36 * u, h: 80 * u, x, y, cls: i === n - 1 ? 'hi' : '' }), { scale: 0, duration: .4, ease: 'back.out(2.6)' }, .8 + i * .45); });
+});
+
+// ================= 结尾（102–103）
+MS.def('cta-keyword', { n: 102, name: '评论关键词', en: 'Comment Keyword CTA', group: '结尾', use: '结尾引导评论区领资料', sfx: '打字 tick + 发送 whoosh + 叮', dur: 4.5, slots: { title: '评论区回复', keyword: '工作台', reply: '资料包已私信发你' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 900 : 1000) * u, y0 = S.cy - (S.V ? 160 : 120) * u, tt = S.title(c.title, { fs: 84 * u, y: y0 - (S.V ? 260 : 200) * u });
+  const box = S.el('card', { bars: false, w, h: 130 * u, y: y0, css: { borderRadius: 65 * u + 'px' } }); S.el('dot', { parent: box, w: 76 * u, h: 76 * u, x: 70 * u, y: 65 * u });
+  const kw = S.chip(c.keyword, { cls: 'hi', fs: 46 * u, h: 86 * u, x: S.cx - w / 2 + 140 * u, y: y0, set: { xPercent: 0 } }), send = S.chip('发送', { fs: 34 * u, h: 76 * u, x: S.cx + w / 2 - 110 * u, y: y0 }), sh = S.hiOf(send);
+  const rp = S.el('card', { cls: 'hi', bars: false, w: w * .82, h: 120 * u, y: y0 + 200 * u }), rt = S.title('✓ ' + c.reply, { fs: 40 * u, y: y0 + 200 * u });
+  tl.from(tt, { y: '+=40', opacity: 0, duration: .6 }, .1).from(box, { scaleX: .2, opacity: 0, duration: .6, ease: 'expo.out' }, .4).from(send, { opacity: 0 }, .7)
+    .from(kw, { scale: 0, duration: .45, ease: 'back.out(2.4)', transformOrigin: '0% 50%' }, 1.0).to(sh, { opacity: 1, duration: .1 }, 1.7).to([send, sh], { scale: .9, duration: .1, yoyo: true, repeat: 1 }, 1.7)
+    .to(kw, { x: S.cx + w / 2, opacity: 0, scale: .5, duration: .45, ease: 'power3.in' }, 1.85).from([rp, rt], { y: '+=60', opacity: 0, duration: .55, ease: 'back.out(1.8)' }, 2.4);
+});
+MS.def('follow-card', { n: 103, name: '关注卡', en: 'Follow Card', group: '结尾', use: '结尾关注提示', sfx: '按钮 click + 叮', slots: { name: 'AI 幸运鑫', desc: '每周一个 AI 落地实操', fans: 0 } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 860 : 900) * u, h = 460 * u, card = S.el('card', { bars: false, w, h });
+  const av = S.el('ph', { w: 240 * u, h: 240 * u, y: S.cy - h / 2 - 20 * u, css: { borderRadius: '50%' }, z: 2 }), avr = S.el('ring', { cls: 'hi', w: 258 * u, h: 258 * u, y: S.cy - h / 2 - 20 * u, z: 2 });
+  const nm = S.title(c.name, { cls: 'oc', fs: 64 * u, y: S.cy - 40 * u }), ds = S.label(c.desc, { cls: 'oc', fs: 34 * u, y: S.cy + 30 * u });
+  const btn = S.chip('+ 关注', { fs: 40 * u, h: 92 * u, y: S.cy + 140 * u, css: { padding: `0 ${70 * u}px` } }), bh = S.chip('✓ 已关注', { cls: 'hi', fs: 40 * u, h: 92 * u, y: S.cy + 140 * u, css: { padding: `0 ${56 * u}px`, opacity: 0 } });
+  const o = { v: c.fans - 37 }, fn = S.label('', { fs: 30 * u, y: S.cy + h / 2 + 60 * u }), fmt = v => '粉丝 ' + Math.round(v).toLocaleString(); fn.textContent = fmt(o.v);
+  tl.from(card, { y: '+=120', opacity: 0, duration: .7, ease: 'back.out(1.4)' }, .1).from([av, avr], { scale: 0, duration: .5, ease: 'back.out(2.4)' }, .5).from([nm, ds], { opacity: 0, y: '+=20', stagger: .1 }, .7)
+    .from(btn, { scale: 0, duration: .4, ease: 'back.out(2)' }, 1.0).to(btn, { scale: .9, duration: .1, yoyo: true, repeat: 1 }, 1.9).to(btn, { opacity: 0, duration: .1 }, 2.0).to(bh, { opacity: 1, duration: .1 }, 2.0)
+    .fromTo(bh, { scale: 1.2 }, { scale: 1, duration: .4, ease: 'back.out(3)' }, 2.0);
+  if (c.fans) tl.from(fn, { opacity: 0 }, 1.0).to(o, { v: c.fans, duration: 1.4, ease: 'power2.out', onUpdate: () => fn.textContent = fmt(o.v) }, 2.0); else fn.style.display = 'none';
+});
+})();
+
+/* 补齐动态 104–115：清单、价格、评分、进度、取景框、声波、图标、日历、扫码、滑屏、滑卡、竖向时间线 */
+(function () {
+const NS = 'http://www.w3.org/2000/svg';
+const SVG = (S, z) => { const d = S.el('', { w: S.W, h: S.H, x: S.cx, y: S.cy, z }); const s = document.createElementNS(NS, 'svg');
+  s.setAttribute('width', S.W); s.setAttribute('height', S.H); s.setAttribute('viewBox', `0 0 ${S.W} ${S.H}`); s.style.overflow = 'visible'; d.appendChild(s); return s; };
+const P = (svg, tag, at) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); svg.appendChild(e); return e; };
+const draw = (tl, e, t, d = .8, ease = 'power2.inOut') => { const L = e.getTotalLength(); e.style.strokeDasharray = L; tl.fromTo(e, { strokeDashoffset: L }, { strokeDashoffset: 0, duration: d, ease }, t); };
+const ST = 'stroke-linecap:round;stroke-linejoin:round;fill:none';
+const inner = (S, card, text, fs, cls = 'm-title', css = '') => { const t = document.createElement('div'); t.className = cls; t.style.cssText = `position:absolute;font-size:${fs}px;${css}`; t.textContent = text; card.appendChild(t); return t; };
+
+MS.def('checklist', { n: 104, name: '清单打勾', en: 'Checklist', group: '界面演示', use: '步骤完成 · 要点逐条确认', sfx: '打勾 tick × 条数', dur: 4.5, slots: { title: '上线前检查', items: ['客户分层', '触达话术', '福利设置', '复购提醒'] } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, w = (S.V ? 860 : 900) * u, rh = 110 * u, h = 150 * u + n * rh, card = S.el('card', { w, h, bars: false }), x0 = S.cx - w / 2, y0 = S.cy - h / 2;
+  const tt = S.title(c.title, { cls: 'oc', fs: 52 * u, x: x0 + 60 * u, y: y0 + 75 * u, set: { xPercent: 0 } }), svg = SVG(S, 3);
+  tl.from(card, { y: '+=80', opacity: 0, duration: .6 }, 0).from(tt, { opacity: 0, x: '-=20' }, .3);
+  c.items.forEach((it, i) => { const y = y0 + 150 * u + i * rh + rh / 2 - 10 * u, bx = x0 + 90 * u, box = S.el('card', { bars: false, w: 58 * u, h: 58 * u, x: bx, y, css: { borderRadius: 12 * u + 'px' } }), bh = S.hiOf(box);
+    const t = S.title(it, { cls: 'oc', fs: 44 * u, x: bx + 70 * u, y, set: { xPercent: 0 } }), t0 = .8 + i * .55;
+    const ck = P(svg, 'path', { d: `M${bx - 16 * u},${y} L${bx - 4 * u},${y + 13 * u} L${bx + 18 * u},${y - 14 * u}`, style: `stroke:var(--accent);stroke-width:${7 * u};${ST}` });
+    const st = S.el('line', { cls: 'hi', w: 0, h: 4 * u, x: bx + 70 * u, y, set: { xPercent: 0 }, origin: '0% 50%' });
+    tl.from([box, t], { opacity: 0, x: '-=30', duration: .4 }, .4 + i * .1).to(bh, { opacity: 1, duration: .12 }, t0).fromTo(bh, { scale: 1.3 }, { scale: 1, duration: .3, ease: 'back.out(3)' }, t0);
+    draw(tl, ck, t0 + .05, .25, 'power2.out'); tl.fromTo(ck, { opacity: 0 }, { opacity: 1, duration: .01 }, t0 + .05); gsap.set(st, { width: t.offsetWidth || 200 * u }); tl.from(st, { scaleX: 0, duration: .3 }, t0 + .2).to(t, { opacity: .55, duration: .3 }, t0 + .2); });
+});
+MS.def('price-drop', { n: 105, name: '价格划线', en: 'Price Drop', group: '数据', use: '原价 → 现价 · 省了多少', sfx: '划线 slash + 收银 ding', slots: { was: '¥ 3,999', now: '¥ 199', tag: '省 95%', label: '演示数据' } }, (S, c, tl) => {
+  const u = S.u, V = S.V, wy = S.cy - (V ? 200 : 60) * u, wx = V ? S.cx : S.cx - 360 * u, nx = V ? S.cx : S.cx + 300 * u, ny = V ? S.cy + 120 * u : S.cy;
+  const was = S.title(c.was, { fs: 110 * u, x: wx, y: wy, css: { opacity: .55 } }), sl = S.el('line', { cls: 'hi', w: 10 * u, h: 8 * u, x: wx, y: wy, set: { rotation: -8 } });
+  const now = S.num(c.now, { fs: 230 * u, x: nx, y: ny }), tag = S.chip(c.tag, { cls: 'hi', fs: 44 * u, h: 96 * u, x: nx + (V ? 220 : 260) * u, y: ny - 150 * u, z: 3 });
+  tl.from(was, { opacity: 0, y: '+=30', duration: .5 }, .1).call(() => {}, null, .1);
+  gsap.set(sl, { width: was.offsetWidth + 40 * u }); tl.from(sl, { scaleX: 0, duration: .35, ease: 'power3.in' }, .8).to(was, { scale: .8, opacity: .35, duration: .5 }, 1.1)
+    .from(now, { scale: 2.6, opacity: 0, duration: .45, ease: 'power4.in' }, 1.2).from(tag, { scale: 0, rotation: -20, duration: .5, ease: 'back.out(2.6)' }, 1.75)
+    .from(S.label(c.label, { fs: 26 * u, y: ny + 180 * u, x: nx }), { opacity: 0 }, 1.6);
+});
+MS.def('star-rating', { n: 106, name: '星级评分', en: 'Star Rating', group: '数据', use: '好评 · 打分 · 口碑', sfx: '星星 pop × 5', slots: { score: 4.8, label: '1,236 条评价', note: '演示数据' } }, (S, c, tl) => {
+  const u = S.u, sz = (S.V ? 150 : 140) * u, xs = S.row(5, sz * 1.15), y = S.cy - 60 * u, svg = SVG(S), star = (cx, cy, r) => Array.from({ length: 10 }, (_, i) => { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; return `${cx + rr * Math.cos(a)},${cy + rr * Math.sin(a)}`; }).join(' ');
+  xs.forEach((x, i) => { P(svg, 'polygon', { points: star(x, y, sz / 2), style: `fill:var(--bar);stroke:var(--line);stroke-width:${2 * u};stroke-linejoin:round` });
+    const f = Math.max(0, Math.min(1, c.score - i)), cid = 'sc' + i + Math.random().toString(36).slice(2, 6), cp = P(svg, 'clipPath', { id: cid }), cr = P(cp, 'rect', { x: x - sz / 2, y: y - sz / 2, width: sz * f, height: sz });
+    const s = P(svg, 'polygon', { points: star(x, y, sz / 2), 'clip-path': `url(#${cid})`, style: 'fill:var(--accent)' }); 
+    tl.from(s, { svgOrigin: `${x} ${y}`, scale: 0, rotation: -72, duration: .45, ease: 'back.out(2.4)' }, .4 + i * .16); });
+  const o = { v: 0 }, num = S.num('0.0', { fs: 160 * u, y: y + sz + 70 * u }), lb = S.label(c.label, { fs: 36 * u, y: y + sz + 180 * u }), nt = S.label(c.note, { fs: 24 * u, y: y + sz + 230 * u });
+  tl.to(o, { v: c.score, duration: 1.2, ease: 'power2.out', onUpdate: () => num.textContent = o.v.toFixed(1) }, .4).from([lb, nt], { opacity: 0 }, 1.2);
+});
+MS.def('loading-bar', { n: 107, name: '加载进度条', en: 'Loading Bar', group: '界面演示', use: 'AI 正在处理 · 等待结果', sfx: '持续 tick + 完成 ding', slots: { steps: ['读取数据', '分析客户', '生成方案'], done: '完成' } }, (S, c, tl) => {
+  const u = S.u, w = (S.V ? 820 : 1000) * u, y = S.cy + 30 * u, track = S.el('card', { bars: false, w, h: 34 * u, y, css: { borderRadius: 17 * u + 'px' } });
+  const fill = S.el('line', { cls: 'hi', w: w - 12 * u, h: 22 * u, y, origin: '0% 50%' }), pct = S.num('0%', { fs: 140 * u, y: y - 170 * u }), st = S.label('', { fs: 40 * u, y: y + 90 * u });
+  const n = c.steps.length, o = { v: 0 }, T = 2.8;
+  tl.from(track, { scaleX: 0, duration: .5, ease: 'expo.out' }, 0).fromTo(fill, { scaleX: 0 }, { scaleX: 1, duration: T, ease: 'power1.inOut' }, .4)
+    .to(o, { v: 100, duration: T, ease: 'power1.inOut', onUpdate: () => { pct.textContent = Math.round(o.v) + '%'; st.textContent = o.v >= 100 ? '' : c.steps[Math.min(n - 1, Math.floor(o.v / 100 * n))] + '…'; } }, .4);
+  const ok = S.chip('✓ ' + c.done, { cls: 'hi', fs: 44 * u, h: 96 * u, y: y + 100 * u }); tl.from(ok, { scale: 0, duration: .45, ease: 'back.out(2.6)' }, .4 + T).to(pct, { scale: 1.1, duration: .15, yoyo: true, repeat: 1 }, .4 + T);
+});
+MS.def('rec-frame', { n: 108, name: '录像取景框', en: 'REC Viewfinder', group: '质感', use: '实拍感 · 「现在开始录」', sfx: '录制 beep', slots: { title: '现场实测', rec: 'REC' } }, (S, c, tl) => {
+  const u = S.u, m = 70 * u, L = 90 * u, k = 6 * u; S.el('ph', { w: S.W, h: S.H, css: { borderRadius: 0, opacity: .6 } });
+  const cs = [[m, m, 0], [S.W - m, m, 90], [S.W - m, S.H - m, 180], [m, S.H - m, 270]].map(([x, y, r]) => { const g = S.el('', { w: L, h: L, x, y, set: { xPercent: 0, yPercent: 0, rotation: r }, origin: '0 0' });
+    S.el('line', { parent: g, w: L, h: k, x: 0, y: 0, set: { xPercent: 0, yPercent: 0 } }); S.el('line', { parent: g, w: k, h: L, x: 0, y: 0, set: { xPercent: 0, yPercent: 0 } }); return g; });
+  tl.from(cs, { scale: 1.6, opacity: 0, duration: .5, stagger: .05, ease: 'power3.out' }, 0);
+  const dot = S.el('dot', { cls: 'hi', w: 28 * u, h: 28 * u, x: m + 60 * u, y: m + 60 * u }), rec = S.label(c.rec, { fs: 34 * u, x: m + 90 * u, y: m + 60 * u, set: { xPercent: 0 }, css: { fontWeight: 700, color: 'var(--fg)' } });
+  const tc = S.label('00:00:00', { fs: 34 * u, x: S.W - m - 60 * u, y: m + 60 * u, set: { xPercent: -100 }, css: { fontFamily: 'var(--font-num)', color: 'var(--fg)' } });
+  const cr = S.el('', { w: 80 * u, h: 80 * u }); S.el('line', { parent: cr, w: 80 * u, h: 3 * u, x: 40 * u, y: 40 * u }); S.el('line', { parent: cr, w: 3 * u, h: 80 * u, x: 40 * u, y: 40 * u });
+  const o = { t: 0 }; tl.from([dot, rec, tc, cr], { opacity: 0 }, .4).to(dot, { opacity: .15, duration: .01, repeat: 7, yoyo: true, repeatDelay: .4 }, .6)
+    .to(o, { t: 3.6, duration: 3.6, ease: 'none', onUpdate: () => { const f = Math.floor(o.t * 25) % 25, s = Math.floor(o.t); tc.textContent = `00:0${s}:${String(f).padStart(2, '0')}`; } }, .4)
+    .from(S.title(c.title, { fs: 100 * u, y: S.V ? S.cy + 320 * u : S.H - m - 150 * u }), { opacity: 0, y: '+=30' }, .9);
+});
+MS.def('sound-wave', { n: 109, name: '声波跳动', en: 'Sound Wave', group: '粒子装饰', use: '语音 · 播客 · AI 配音', sfx: '人声 / 音乐本身', slots: { title: '一键生成配音', bars: 41 } }, (S, c, tl) => {
+  const u = S.u, n = c.bars, bw = (S.V ? 14 : 18) * u, xs = S.row(n, bw * 1.9), r = S.rand, H = (S.V ? 380 : 320) * u;
+  const bs = xs.map((x, i) => S.el('line', { cls: Math.abs(i - (n - 1) / 2) < n * .15 ? 'hi' : '', w: bw, h: H, x, y: S.cy - 40 * u, set: { scaleY: .04 } }));
+  bs.forEach((b, i) => { const env = Math.exp(-Math.pow((i - (n - 1) / 2) / (n / 4), 2));
+    for (let k = 0; k < 10; k++) tl.to(b, { scaleY: .06 + env * (.25 + r() * .75), duration: .16, ease: 'sine.inOut' }, .3 + k * .3 + (i % 3) * .02); tl.to(b, { scaleY: .04, duration: .3 }, 3.4); });
+  const mic = S.el('ring', { cls: 'hi', w: 120 * u, h: 120 * u, y: S.cy - H / 2 - 150 * u }); S.el('dot', { cls: 'hi', w: 44 * u, h: 64 * u, y: S.cy - H / 2 - 150 * u, css: { borderRadius: 22 * u + 'px' } });
+  tl.from(mic, { scale: 0, duration: .4, ease: 'back.out(2)' }, 0).from(S.title(c.title, { fs: 76 * u, y: S.cy + H / 2 + 80 * u }), { opacity: 0, y: '+=30' }, .6);
+});
+MS.def('icon-draw', { n: 110, name: '图标线描', en: 'Icon Line Draw', group: '界面演示', use: '几个要点配图标出现', sfx: '笔画 swish', slots: { items: [['chat', '自动回复'], ['chart', '数据看板'], ['bell', '定时提醒'], ['doc', '一键成稿']] } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, V = S.V, pos = V ? S.grid(n, 2, 440 * u, 520 * u) : S.row(n, 420 * u).map(x => ({ x, y: S.cy - 40 * u })), svg = SVG(S), R = 90 * u;
+  const ICON = { chat: (x, y, r) => `M${x - r},${y - r * .7} h${r * 2} v${r * 1.2} h-${r * 1.1} l-${r * .5},${r * .5} v-${r * .5} h-${r * .4} z`, chart: (x, y, r) => `M${x - r},${y + r} h${r * 2} M${x - r * .6},${y + r * .8} v-${r * .7} M${x},${y + r * .8} v-${r * 1.3} M${x + r * .6},${y + r * .8} v-${r} M${x - r * .8},${y - r * .2} L${x - r * .1},${y - r * .8} L${x + r * .3},${y - r * .4} L${x + r * .9},${y - r}`,
+    bell: (x, y, r) => `M${x - r * .8},${y + r * .5} c${r * .2},-${r * .2} ${r * .2},-${r * .5} ${r * .2},-${r * .9} a${r * .6},${r * .6} 0 0 1 ${r * 1.2},0 c0,${r * .4} 0,${r * .7} ${r * .2},${r * .9} z M${x - r * .25},${y + r * .75} a${r * .25},${r * .25} 0 0 0 ${r * .5},0 M${x},${y - r} v-${r * .15}`,
+    doc: (x, y, r) => `M${x - r * .7},${y - r} h${r * .9} l${r * .5},${r * .5} v${r * 1.5} h-${r * 1.4} z M${x - r * .4},${y - r * .2} h${r * .8} M${x - r * .4},${y + r * .15} h${r * .8} M${x - r * .4},${y + r * .5} h${r * .5}` };
+  c.items.forEach(([ic, t], i) => { const { x, y } = pos[i], ring = P(svg, 'circle', { cx: x, cy: y, r: R * 1.35, style: `stroke:var(--line);stroke-width:${3 * u};fill:none` });
+    const p = P(svg, 'path', { d: (ICON[ic] || ICON.doc)(x, y, R * .62), style: `stroke:var(--accent);stroke-width:${6 * u};${ST}` });
+    draw(tl, ring, .1 + i * .2, .6); draw(tl, p, .5 + i * .25, .9); tl.from(S.title(t, { fs: 44 * u, x, y: y + R * 1.35 + 70 * u }), { opacity: 0, y: '+=20' }, 1 + i * .25); });
+});
+MS.def('calendar-flip', { n: 111, name: '日历翻页', en: 'Calendar Flip', group: '数字和时间', use: '日期 · 坚持了多少天 · 截止日', sfx: '翻页 flick 连发', slots: { from: 1, to: 30, month: '12 月', label: '每天一条，连续 30 天' } }, (S, c, tl) => {
+  const u = S.u, w = 460 * u, h = 520 * u, y = S.cy - 60 * u; S.root.style.perspective = 2400 * u + 'px';
+  const base = S.el('card', { bars: false, w, h, y }), head = S.el('card', { cls: 'hi', bars: false, w, h: 120 * u, y: y - h / 2 + 60 * u, css: { borderRadius: `${22 * u}px ${22 * u}px 0 0` } }); inner(S, head, c.month, 52 * u, 'm-title', `left:0;right:0;top:${30 * u}px`);
+  const nb = S.num(String(c.from), { fs: 260 * u, y: y + 60 * u, css: { color: 'var(--card-fg)' } }), steps = Math.min(12, c.to - c.from), T = 2.4;
+  tl.from([base, head, nb], { y: '+=80', opacity: 0, duration: .6 }, 0);
+  const val = k => Math.round(c.from + (c.to - c.from) * k / steps), o = { k: 0 };
+  tl.to(o, { k: steps, duration: T, ease: 'power2.out', onUpdate: () => nb.textContent = val(Math.floor(o.k + 1e-6)) }, .6);
+  for (let k = 1; k <= steps; k++) { const t = .6 + T * (1 - Math.sqrt(1 - k / steps)) - .02;
+    const pg = S.el('card', { bars: false, w, h: h - 120 * u, y: y + 60 * u, origin: '50% 0%', z: 3, css: { opacity: 0 } }); inner(S, pg, String(val(k - 1)), 260 * u, 'm-num', 'left:0;right:0;top:50%;transform:translateY(-50%);color:var(--card-fg)');
+    tl.set(pg, { opacity: 1 }, t - .01).fromTo(pg, { rotationX: 0 }, { rotationX: -100, opacity: 0, duration: .22, ease: 'power2.in', immediateRender: false }, t); }
+  tl.fromTo(nb, { scale: 1.15 }, { scale: 1, duration: .4, ease: 'back.out(3)' }, .6 + T).from(S.label(c.label, { fs: 40 * u, y: y + h / 2 + 80 * u }), { opacity: 0 }, .8);
+});
+MS.def('qr-card', { n: 112, name: '扫码卡片', en: 'QR Card', group: '结尾', use: '引导扫码 · 加微信 · 领资料', sfx: '扫描 beep', slots: { title: '扫码领取资料包', sub: '示意二维码，换成你自己的' } }, (S, c, tl) => {
+  const u = S.u, sz = 420 * u, w = sz + 120 * u, h = sz + 260 * u, card = S.el('card', { bars: false, w, h }), y0 = S.cy - h / 2 + 60 * u + sz / 2, r = S.rand, N = 21, cs = sz / N, cells = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const fz = (a, b) => a < 7 && b < 7, inF = fz(i, j) || fz(N - 1 - i, j) || fz(i, N - 1 - j);
+    if (inF) { const a = i < 7 ? i : N - 1 - i, b = j < 7 ? j : N - 1 - j; if (!(a === 0 || a === 6 || b === 0 || b === 6 || (a >= 2 && a <= 4 && b >= 2 && b <= 4))) continue; } else if (r() > .48) continue;
+    cells.push(S.el('', { w: cs + .5, h: cs + .5, x: S.cx - sz / 2 + (j + .5) * cs, y: y0 - sz / 2 + (i + .5) * cs, css: { background: 'var(--card-fg)' } })); }
+  tl.from(card, { scale: .8, opacity: 0, duration: .6, ease: 'back.out(1.6)' }, 0).from(cells, { scale: 0, duration: .25, stagger: { each: .002, from: 'center' } }, .3);
+  const sc = S.el('line', { cls: 'hi', w: sz + 30 * u, h: 6 * u, y: y0 - sz / 2 }); tl.fromTo(sc, { y: y0 - sz / 2, opacity: 1 }, { y: y0 + sz / 2, duration: .9, ease: 'sine.inOut', yoyo: true, repeat: 1 }, 1.2).to(sc, { opacity: 0, duration: .2 }, 3);
+  tl.from(S.title(c.title, { cls: 'oc', fs: 48 * u, y: y0 + sz / 2 + 80 * u }), { opacity: 0 }, .8).from(S.label(c.sub, { cls: 'oc', fs: 26 * u, y: y0 + sz / 2 + 140 * u }), { opacity: 0 }, 1);
+});
+MS.def('phone-scroll', { n: 113, name: '手机滑屏', en: 'Phone Scroll', group: '界面演示', use: '手机里的长页面 · 信息流', sfx: '滑动 swish', dur: 4.5, slots: { title: '一页看完全部内容' } }, (S, c, tl) => {
+  const u = S.u, pw = (S.V ? 560 : 440) * u, ph = pw * 2.05, x = S.V ? S.cx : S.cx - 260 * u, y = S.V ? S.cy - 120 * u : S.cy;
+  const body = S.el('card', { cls: 'hi', bars: false, w: pw, h: ph, x, y, css: { borderRadius: 64 * u + 'px', padding: 0 } }), scr = S.el('', { parent: body, w: pw - 28 * u, h: ph - 28 * u, x: pw / 2, y: ph / 2, css: { borderRadius: 52 * u + 'px', overflow: 'hidden', background: 'var(--bg)' } });
+  const feed = S.el('', { parent: scr, w: pw - 28 * u, h: 3000 * u, x: (pw - 28 * u) / 2, y: 0, set: { yPercent: 0 } });
+  for (let i = 0; i < 9; i++) { const yy = 40 * u + i * 300 * u; S.el('ph', { parent: feed, w: pw - 80 * u, h: 180 * u, x: (pw - 28 * u) / 2, y: yy + 90 * u, set: { yPercent: 0 }, cls: i === 6 ? 'hi' : '', css: i === 6 ? { outline: 'var(--hi-bd)' } : {} });
+    S.el('', { parent: feed, w: (pw - 80 * u) * .7, h: 18 * u, x: 26 * u, y: yy + 205 * u, set: { xPercent: 0, yPercent: 0 }, css: { background: 'var(--bar)', borderRadius: '99px' } }); }
+  S.el('card', { parent: body, bars: false, w: pw * .32, h: 34 * u, x: pw / 2, y: 40 * u, css: { borderRadius: '99px', background: 'var(--bg)', border: 'none' } });
+  const fg = S.el('dot', { w: 70 * u, h: 70 * u, x: x + 60 * u, y: y + ph * .3, z: 5, css: { opacity: .55 } });
+  tl.from(body, { y: '+=200', rotation: 6, opacity: 0, duration: .8, ease: 'back.out(1.3)' }, 0)
+    .to(fg, { y: y - ph * .25, duration: .5, ease: 'power2.in' }, .9).to(feed, { y: -900 * u, duration: 1, ease: 'expo.out' }, 1.25).set(fg, { y: y + ph * .3 }, 1.5)
+    .to(fg, { y: y - ph * .25, duration: .5, ease: 'power2.in' }, 1.9).to(feed, { y: -1560 * u, duration: 1, ease: 'expo.out' }, 2.25);
+  tl.from(S.title(c.title, { fs: 66 * u, x: S.V ? S.cx : S.cx + 380 * u, y: S.V ? y + ph / 2 + 120 * u : S.cy, css: S.V ? {} : { whiteSpace: 'normal', width: 560 * u + 'px', textAlign: 'left' } }), { opacity: 0, x: S.V ? 0 : '+=40' }, .6);
+});
+MS.def('swipe-cards', { n: 114, name: '卡片滑走', en: 'Swipe Cards', group: '对比', use: '一个个否掉 · 最后留下的就是答案', sfx: '滑走 whoosh × 次数 + 定格 pop', dur: 4.5, slots: { items: ['方案 A', '方案 B', '方案 C', '最终方案'] } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, w = (S.V ? 680 : 560) * u, h = w * 1.25, cs = c.items.map((t, i) => { const k = n - 1 - i, cd = S.el('card', { cls: i === n - 1 ? 'hi' : '', bars: false, w, h, y: S.cy + k * 26 * u, z: 10 - i, set: { scale: 1 - k * .05, rotation: (k % 2 ? -2 : 2) * (k ? 1 : 0) } });
+    S.el('ph', { parent: cd, w: w - 50 * u, h: h * .62, x: w / 2, y: h * .36 }); inner(S, cd, t, 56 * u, 'm-title', `left:0;right:0;top:${h * .74}px`); return cd; });
+  cs.reverse(); const order = cs.slice().reverse();
+  tl.from(order, { y: '+=300', opacity: 0, stagger: .08, duration: .5 }, 0);
+  order.forEach((cd, i) => { if (i === n - 1) return; const t = .8 + i * .7, dir = i % 2 ? -1 : 1;
+    tl.to(cd, { x: S.cx + dir * (S.W / 2 + w * 1.1), rotation: dir * 24, duration: .55, ease: 'power2.in' }, t);
+    order.slice(i + 1).forEach((o, k) => tl.to(o, { scale: 1 - k * .05, y: S.cy + k * 26 * u, rotation: 0, duration: .4 }, t + .25)); });
+  tl.fromTo(order[n - 1], { scale: 1 }, { scale: 1.06, duration: .25, yoyo: true, repeat: 1 }, .8 + (n - 1) * .7);
+});
+MS.def('timeline-vertical', { n: 115, name: '竖向时间线', en: 'Vertical Timeline', group: '数字和时间', use: '发展历程 · 一步步走到今天', sfx: '节点 tick × 个数', dur: 4.5, slots: { items: [['2024', '开始做内容'], ['2025', '搭起私域'], ['2026', 'AI 员工上岗'], ['2027', '复制到更多门店']] } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, gap = (S.V ? 300 : 210) * u, span = gap * (n - 1), x = S.V ? S.cx - 300 * u : S.cx - 260 * u, g = S.el('', { w: S.W, h: S.H }), y0 = S.cy - span / 2;
+  S.el('line', { parent: g, w: 6 * u, h: span + 200 * u, x, y: S.cy }); const fl = S.el('line', { parent: g, cls: 'hi', w: 6 * u, h: span, x, y: S.cy, origin: '50% 0%' });
+  tl.fromTo(fl, { scaleY: 0 }, { scaleY: 1, duration: 2.6, ease: 'power1.inOut' }, .3);
+  c.items.forEach(([yr, t], i) => { const y = y0 + i * gap, tt = .3 + 2.6 * i / Math.max(1, n - 1), last = i === n - 1;
+    const d = S.el('dot', { parent: g, cls: 'hi', w: 34 * u, h: 34 * u, x, y }), ny = S.num(yr, { parent: g, fs: 64 * u, x: x - 50 * u, y, set: { xPercent: -100 } });
+    const cd = S.el('card', { parent: g, cls: last ? 'hi' : '', bars: false, w: (S.V ? 520 : 640) * u, h: 110 * u, x: x + 60 * u, y, set: { xPercent: 0 } }); inner(S, cd, t, 42 * u, 'm-title', `left:${36 * u}px;top:50%;transform:translateY(-50%)`);
+    tl.from(d, { scale: 0, duration: .3, ease: 'back.out(3)' }, tt).from(ny, { opacity: 0, x: '-=30', duration: .4 }, tt).from(cd, { opacity: 0, x: '+=60', duration: .5 }, tt + .05); });
+});
+})();
+/* 116：排行转盘 */
+(function () {
+MS.def('rank-wheel', { n: 116, name: '排行转盘', en: 'Rank Wheel', group: '数据', use: '谁排第一 · 抽奖揭晓 · 榜单开奖', sfx: '转盘 tick 连发 + 停住 pop + 榜单 tick × 3', dur: 5.5,
+  slots: { title: '本月销量冠军', items: [['红茶', 1860], ['白茶', 1420], ['绿茶', 980], ['花果茶', 760], ['茶具', 540], ['礼盒', 430]], unit: '件' } }, (S, c, tl) => {
+  const u = S.u, n = c.items.length, R = (S.V ? 380 : 330) * u, cx = S.V ? S.cx : S.cx - 360 * u, cy = S.V ? S.cy - 260 * u : S.cy + 20 * u;
+  const sorted = c.items.map((x, i) => ({ x, i })).sort((a, b) => b.x[1] - a.x[1]), win = sorted[0].i;
+  const wheel = S.el('', { w: R * 2, h: R * 2, x: cx, y: cy });
+  S.el('ring', { parent: wheel, w: R * 2, h: R * 2, x: R, y: R, css: { borderWidth: 6 * u + 'px' } });
+  for (let k = 0; k < n; k++) { const a = k / n * 360;
+    S.el('line', { parent: wheel, w: 3 * u, h: R, x: R, y: R, origin: '50% 0%', set: { yPercent: 0, rotation: a + 180 / n } });
+    const lb = S.el('chip', { parent: wheel, cls: k === win ? 'hi' : '', text: c.items[k][0], fs: 38 * u, h: 74 * u, css: { padding: `0 ${24 * u}px` }, x: R + Math.sin(a * Math.PI / 180) * R * .62, y: R - Math.cos(a * Math.PI / 180) * R * .62, set: { rotation: a } }); }
+  S.el('dot', { cls: 'hi', w: 60 * u, h: 60 * u, x: cx, y: cy, z: 3 });
+  const pin = S.el('', { w: 0, h: 0, x: cx, y: cy - R - 18 * u, z: 4, css: { borderLeft: `${26 * u}px solid transparent`, borderRight: `${26 * u}px solid transparent`, borderTop: `${46 * u}px solid var(--accent)` } });
+  const spins = 3, final = -(win / n * 360) - spins * 360;
+  tl.from(wheel, { scale: .6, opacity: 0, duration: .6, ease: 'back.out(1.6)' }, 0).from(pin, { y: '-=60', opacity: 0, duration: .4 }, .3)
+    .to(wheel, { rotation: final, duration: 2.6, ease: 'power4.out' }, .5).to(pin, { rotation: -14, duration: .06, yoyo: true, repeat: 15, ease: 'none' }, .5);
+  const t = S.title(c.title, { fs: 60 * u, x: S.V ? S.cx : S.cx + 400 * u, y: S.V ? cy + R + 130 * u : S.cy - 250 * u });
+  tl.from(t, { opacity: 0, y: '+=30', duration: .5 }, .2);
+  sorted.slice(0, 3).forEach((o, r) => { const y = (S.V ? cy + R + 250 * u : S.cy - 110 * u) + r * 130 * u, x = S.V ? S.cx : S.cx + 400 * u;
+    const cd = S.el('card', { cls: r === 0 ? 'hi' : '', bars: false, w: (S.V ? 760 : 620) * u, h: 108 * u, x, y });
+    const L = document.createElement('div'); L.className = 'm-num' + (r === 0 ? ' hi' : ''); L.style.cssText = `position:absolute;left:${34 * u}px;top:50%;transform:translateY(-50%);font-size:${58 * u}px`; L.textContent = r + 1; cd.appendChild(L);
+    const N = document.createElement('div'); N.className = 'm-title'; N.style.cssText = `position:absolute;left:${120 * u}px;top:50%;transform:translateY(-50%);font-size:${44 * u}px`; N.textContent = o.x[0]; cd.appendChild(N);
+    const V = document.createElement('div'); V.className = 'm-label'; V.style.cssText = `position:absolute;right:${34 * u}px;top:50%;transform:translateY(-50%);font-size:${36 * u}px`; V.textContent = o.x[1].toLocaleString('en') + ' ' + (c.unit || ''); cd.appendChild(V);
+    tl.from(cd, { opacity: 0, x: '+=80', duration: .45, ease: 'power3.out' }, 3.2 + r * .3); });
+  tl.fromTo(wheel, { scale: 1 }, { scale: 1.04, duration: .2, yoyo: true, repeat: 1 }, 3.1);
+});
+})();
+
+
+</script>
+<script>var MEDIA_BASE = "../";</script>
+<script src="../media/manifest.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const S = { motion: 'split-matrix', style: 'ink-orange', ori: 'h', content: null, group: '全部', playing: true };
+  const MO = Object.values(MS.MOTIONS).sort((a, b) => a.n - b.n), ST = Object.values(MS.STYLES);
+  try { const sv = JSON.parse(localStorage.getItem('ms-wb2') || '{}'); if (MS.MOTIONS[sv.motion]) S.motion = sv.motion; if (MS.STYLES[sv.style]) S.style = sv.style; if (sv.ori) S.ori = sv.ori; } catch (e) {}
+  $('#nMo').textContent = MO.length; $('#nSt').textContent = ST.length; $('#nCo').textContent = MO.length * ST.length;
+  const swatch = st => { const c = st.sw || ['#000', '#888', '#ccc']; return `linear-gradient(90deg,${c[0]} 0 50%,${c[1]} 50% 75%,${c[2]} 75%)`; };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  $('#looks').innerHTML = ST.map(st => `<button class="look" data-s="${st.id}" aria-pressed="false"><i style="background:${esc(swatch(st))}"></i><span>${esc(st.name)}</span></button>`).join('');
+  const groups = ['全部', ...new Set(MO.map(m => m.group))];
+  $('#filters').innerHTML = groups.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === '全部'}">${esc(g)}</button>`).join('');
+  const drawBin = () => { $('#bin').innerHTML = MO.filter(m => S.group === '全部' || m.group === S.group).map(m => `<button class="clip" data-m="${m.id}" aria-pressed="${m.id === S.motion}"><b>${String(m.n).padStart(2, '0')}</b><strong>${esc(m.name)}</strong><small>${esc(m.use)}</small></button>`).join(''); };
+  let cur = null;
+  const fit = () => { const sc = $('#screen'), W = S.ori === 'h' ? 1920 : 1080; $('#stage').style.transform = `scale(${sc.clientWidth / W})`; };
+  const ro = new ResizeObserver(fit); ro.observe($('#screen'));
+  const load = () => {
+    const m = MS.MOTIONS[S.motion], st = MS.STYLES[S.style];
+    $('#screen').className = 'screen ' + S.ori;
+    const W = S.ori === 'h' ? 1920 : 1080, H = S.ori === 'h' ? 1080 : 1920;
+    if (cur) cur.tl.kill();
+    try { cur = MS.build($('#stage'), { motion: S.motion, style: S.style, content: S.content || {}, w: W, h: H, live: true }); $('#msg').textContent = ''; }
+    catch (e) { $('#msg').textContent = '内容格式有误：' + e.message; return; }
+    fit(); cur.tl.eventCallback('onUpdate', tick); cur.tl.eventCallback('onComplete', () => { if (S.playing) setTimeout(() => cur && S.playing && cur.tl.restart(), 600); });
+    if (S.playing) cur.tl.play(0); else cur.tl.seek(cur.dur * .7);
+    $('#moName').textContent = m.name; $('#moEn').textContent = m.en; $('#moGroup').textContent = m.group; $('#moUse').textContent = m.use; $('#moSfx').textContent = m.sfx || '—'; $('#moDur').textContent = cur.dur.toFixed(1) + ' 秒';
+    $('#stDesc').textContent = st.desc || '';
+    document.querySelectorAll('.look').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.style));
+    document.querySelectorAll('.clip').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.motion));
+    document.querySelectorAll('#ori button').forEach(b => b.setAttribute('aria-pressed', b.dataset.o === S.ori));
+    if (!S.content) $('#slots').value = JSON.stringify(m.slots, null, 2);
+    $('#play').textContent = S.playing ? '❚❚' : '▶';
+    try { localStorage.setItem('ms-wb2', JSON.stringify({ motion: S.motion, style: S.style, ori: S.ori })); } catch (e) {}
+  };
+  const tick = () => { if (!cur) return; const t = cur.tl.time(); $('#scrub').value = Math.round(t / cur.dur * 1000); $('#tc').textContent = `${t.toFixed(1)} / ${cur.dur.toFixed(1)}s`; };
+  $('#bin').addEventListener('click', e => { const b = e.target.closest('.clip'); if (!b) return; S.motion = b.dataset.m; S.content = null; S.playing = true; load(); $('#screen').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  $('#looks').addEventListener('click', e => { const b = e.target.closest('.look'); if (!b) return; S.style = b.dataset.s; load(); });
+  $('#filters').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.group = b.dataset.g; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); drawBin(); });
+  $('#ori').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S.ori = b.dataset.o; load(); });
+  $('#play').addEventListener('click', () => { S.playing = !S.playing; if (S.playing) { cur.tl.time() >= cur.dur - .05 ? cur.tl.restart() : cur.tl.play(); } else cur.tl.pause(); $('#play').textContent = S.playing ? '❚❚' : '▶'; });
+  $('#again').addEventListener('click', () => { S.playing = true; cur.tl.restart(); $('#play').textContent = '❚❚'; });
+  $('#scrub').addEventListener('input', e => { S.playing = false; cur.tl.pause(); cur.tl.seek(e.target.value / 1000 * cur.dur); $('#play').textContent = '▶'; tick(); });
+  $('#apply').addEventListener('click', () => { try { S.content = JSON.parse($('#slots').value); load(); $('#msg').textContent = '已应用'; } catch (e) { $('#msg').textContent = '内容不是合法的 JSON：' + e.message; } });
+  $('#reset').addEventListener('click', () => { S.content = null; load(); });
+  const cfgMo = () => ({ motion: S.motion, content: S.content || MS.MOTIONS[S.motion].slots });
+  const cfgSt = () => ({ style: S.style });
+  const copy = async (obj, what) => { const txt = JSON.stringify(obj, null, 2); try { await navigator.clipboard.writeText(txt); $('#msg').textContent = `已复制${what}，粘贴给 AI 即可。`; } catch (e) { $('#slots').value = txt; $('#slots').select(); $('#msg').textContent = '浏览器不允许直接复制，配置已放进上面的文本框并选中，手动复制即可。'; } };
+  $('#cpAll').addEventListener('click', () => copy(Object.assign({ size: S.ori }, cfgMo(), cfgSt(), { dur: +MS.MOTIONS[S.motion].dur }), '完整配置'));
+  $('#cpMo').addEventListener('click', () => copy(cfgMo(), '动态配置'));
+  $('#cpSt').addEventListener('click', () => copy(cfgSt(), '风格配置'));
+  drawBin(); load();
+}
+</script>
+</body></html>

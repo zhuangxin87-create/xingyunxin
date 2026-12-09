@@ -18,6 +18,7 @@
 | [live-weekly-review](skills/live-weekly-review/) | 幸运鑫直播周报复盘 | 把电商罗盘或巨量千川的场次数据变成能开会用的周报：对比上周、流量漏斗、保本 ROI、场次明细、下周先改什么 |
 | [live-competitor-teardown](skills/live-competitor-teardown/) | 幸运鑫竞品直播间拆解 | 竞品直播间拆解：把对标直播间的文字稿拆成结构时间轴、打法拆解表、话术改写库和改进清单，只学打法不抄原话。含 12 个品类打法、打法模式库、直播间评分表和字幕转文字稿工具 |
 | [year-end-report-deck](skills/year-end-report-deck/) | 幸运鑫年终汇报PPT | 把周报、数据表和项目文档整理成结论先行的年终汇报、述职或季度复盘，导出网页版 PPT、可编辑 pptx 和 PDF |
+| [motion-studio](skills/motion-studio/) | 幸运鑫动效工作台 | 116 个视频动效 × 12 套风格，网页工作台实时预览，一条命令渲染成 MP4，可导出 GIF / 动态 WebP / 小程序视频 |
 
 ## 安装
 

@@ -1,0 +1,11 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>html,body{margin:0;background:#000}#st{transform-origin:0 0}</style>
+<script src="../engine/gsap.min.js"></script><script src="../engine/motion.js"></script><script src="../engine/styles.js"></script><script src="../engine/motions.js"></script><script src="../engine/motions2.js"></script><script src="../engine/motions3.js"></script><script src="../engine/motions4.js"></script><script src="../engine/motions5.js"></script>
+<script>var MEDIA_BASE = "../"; var MF = new URLSearchParams(location.search).get("media");</script>
+<script>document.write('<script src="' + (MF || "../media/manifest.js") + '"><\/script>');</script>
+</head><body><div id="st"></div>
+<script>
+window.load = async (cfg) => { const st = document.getElementById('st'); const r = MS.build(st, cfg); window.__tl = r.tl; await MS.mediaReady(st); return r.dur; };
+window.seek = async (t) => { window.__tl.seek(t, false); await MS.syncMedia(document.getElementById('st'), t); };
+</script></body></html>
