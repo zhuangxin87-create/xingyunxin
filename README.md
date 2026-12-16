@@ -20,6 +20,9 @@
 | [year-end-report-deck](skills/year-end-report-deck/) | 幸运鑫年终汇报PPT | 把周报、数据表和项目文档整理成结论先行的年终汇报、述职或季度复盘，导出网页版 PPT、可编辑 pptx 和 PDF |
 | [motion-studio](skills/motion-studio/) | 幸运鑫动效工作台 | 116 个视频动效 × 12 套风格，网页工作台实时预览，一条命令渲染成 MP4，可导出 GIF / 动态 WebP / 小程序视频 |
 
+| [xingyunxin-kuaiji](skills/xingyunxin-kuaiji/) | 幸运鑫会计 | 初级/中级/高级会计六科备考教练：224 考点、2171 道自编题、按近三年真考形式组卷判分、错题回炉 |
+| [xingyunxin-lvshi](skills/xingyunxin-lvshi/) | 幸运鑫律师 | 法考八科备考：441 考点、2472 道自编题、双卷 100 题/150 分组卷判分、错题回炉 |
+
 ## 安装
 
 **方法一：一行命令（需要 Node.js）**
