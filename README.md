@@ -10,7 +10,7 @@
 |---|---|---|
 | [xingyunxin-siyu](skills/xingyunxin-siyu/) | **幸运鑫私域（五合一）** | 私域五件合一：朋友圈与社群策划、客户分层、成交话术教练、私域运营SOP、复购管家，一个技能全搞定 |
 | [xingyunxin-zhibo](skills/xingyunxin-zhibo/) | **幸运鑫直播（四合一）** | 直播四件合一：竞品直播间拆解、直播策划脚本、直播周报复盘、直播话术合规审核 |
-| [siyu-customer-tags](skills/siyu-customer-tags/) | 幸运星客户管理 | 把订单表变成客户分层：这周先联系谁、对谁说什么。含标签字典、10 个行业参考，以及把订单 CSV 算成八类分层、预计复购日和建议动作的脚本 |
+| [siyu-customer-tags](skills/siyu-customer-tags/) | 幸运鑫客户分层 | 把订单表变成客户分层：这周先联系谁、对谁说什么。含标签字典、10 个行业参考，以及把订单 CSV 算成八类分层、预计复购日和建议动作的脚本 |
 | [siyu-ops-sop](skills/siyu-ops-sop/) | 幸运鑫私域运营SOP | 从 0 搭私域，或把没章法的私域变成每天照着做的 SOP。覆盖诊断、引流加粉、人设承接、标签分层、每日执行、触达节奏、转化复购、团队考核和数据看板 |
 | [siyu-deal-closer](skills/siyu-deal-closer/) | 幸运鑫成交话术教练 | 客户说太贵、要考虑、已读不回时，按成交七个环节查出卡在哪一步、下一句怎么说。也可生成产品话术库，或给团队聊天记录打分 |
 | [siyu-repurchase](skills/siyu-repurchase/) | 幸运鑫复购管家 | 算清复购周期，排好未来 30 天该联系谁、什么时候、说什么。含品类复购节奏、触达日历脚本、二购方案和复购机制 |
@@ -21,7 +21,6 @@
 | [live-competitor-teardown](skills/live-competitor-teardown/) | 幸运鑫竞品直播间拆解 | 竞品直播间拆解：把对标直播间的文字稿拆成结构时间轴、打法拆解表、话术改写库和改进清单，只学打法不抄原话。含 12 个品类打法、打法模式库、直播间评分表和字幕转文字稿工具 |
 | [year-end-report-deck](skills/year-end-report-deck/) | 幸运鑫年终汇报PPT | 把周报、数据表和项目文档整理成结论先行的年终汇报、述职或季度复盘，导出网页版 PPT、可编辑 pptx 和 PDF |
 | [motion-studio](skills/motion-studio/) | 幸运鑫动效工作台 | 116 个视频动效 × 12 套风格，网页工作台实时预览，一条命令渲染成 MP4，可导出 GIF / 动态 WebP / 小程序视频 |
-
 | [xingyunxin-kuaiji](skills/xingyunxin-kuaiji/) | 幸运鑫会计 | 初级/中级/高级会计六科备考教练：224 考点、2171 道自编题、按近三年真考形式组卷判分、错题回炉 |
 | [xingyunxin-lvshi](skills/xingyunxin-lvshi/) | 幸运鑫律师 | 法考八科备考：441 考点、2472 道自编题、双卷 100 题/150 分组卷判分、错题回炉 |
 
