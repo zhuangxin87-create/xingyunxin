@@ -1,0 +1,7 @@
+name: local_video_prompt
+title: 幸运鑫长视频提示词
+description: 长视频分段提示词工作流：突破 AI 视频单段 10 秒限制，六段式分镜接续拼 30 秒以上连贯长片。覆盖竖版短视频（知识/故事/带货）、横版长视频分段、AI 镜头零成本路线、真人出镜+B-roll 混排。选题→分镜表→逐段中英双版提示词→抽帧自查→拼接字幕 BGM→发布包。开头 15 秒抓人、标题封面分开、平台安全区写进规范。当用户要做 AI 视频、长视频分段、视频提示词、分镜脚本时用。by AI幸运鑫。
+include_in_prompt: true
+availability:
+  confidential_vm: true
+  needs_speech: false

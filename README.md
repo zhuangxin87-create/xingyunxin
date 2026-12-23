@@ -23,6 +23,7 @@
 | [motion-studio](skills/motion-studio/) | 幸运鑫动效工作台 | 116 个视频动效 × 12 套风格，网页工作台实时预览，一条命令渲染成 MP4，可导出 GIF / 动态 WebP / 小程序视频 |
 | [xingyunxin-kuaiji](skills/xingyunxin-kuaiji/) | 幸运鑫会计 | 初级/中级/高级会计六科备考教练：224 考点、2171 道自编题、按近三年真考形式组卷判分、错题回炉 |
 | [xingyunxin-lvshi](skills/xingyunxin-lvshi/) | 幸运鑫律师 | 法考八科备考：441 考点、2472 道自编题、双卷 100 题/150 分组卷判分、错题回炉 |
+| [local-video-prompt](skills/local-video-prompt/) | 幸运鑫长视频提示词 | AI 视频分段提示词工作流 v1.1（质量门版）：六段式分镜拼 30 秒以上长片，选题→脚本→分镜→形态→生成→剪辑→交付七道质量门，不过门不下一步；含 617 条可复制模板/词组/玩法条目 |
 
 ## 安装
 
