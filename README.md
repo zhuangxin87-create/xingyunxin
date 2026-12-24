@@ -26,6 +26,7 @@
 | [local-video-prompt](skills/local-video-prompt/) | 幸运鑫长视频提示词 | AI 视频分段提示词工作流 v1.1（质量门版）：六段式分镜拼 30 秒以上长片，选题→脚本→分镜→形态→生成→剪辑→交付七道质量门，不过门不下一步；含 617 条可复制模板/词组/玩法条目 |
 | [xingyunxin-wendang-shengao](skills/xingyunxin-wendang-shengao/) | 幸运鑫文档审稿 | 商家方案书/招商手册/投标文件/合同/年终汇报发前审稿：数字交叉核对与验算、极限词合规、缺项与逻辑断裂，分级问题清单＋一键替换表，附脚本生成带 Word 修订痕迹的 docx 逐条接受/拒绝 |
 | [xingyunxin-koubo-cujian](skills/xingyunxin-koubo-cujian/) | 幸运鑫口播粗剪 | 口播原片自动粗剪：本地转写出逐字稿删点清单（口误重复/语气词/长停顿/说错重说），人确认后 ffmpeg 剪辑拼接＋字幕烧录（竖版安全区），附删点报告；一条命令全流程，本地跑不上传 |
+| [brand-matrix-geo](skills/brand-matrix-geo/) | **品牌矩阵GEO** | 品牌 GEO v2.0：零资料一键分析出实体主档与全渠道作战包，诊断题库配比与基线采样 SOP（品牌名不进题、重复采样、App/API 分口径），官网 AI 可读性基建（robots/SSR/canonical/结构化数据），国内先选 1-2 个主引擎，30/90 天计划与 4 周最小闭环，三层指标固定题库复测验收，2026 合规模块（上海 GEO 指引+AI 双标识+档案留存），海外 30 天试点；不编造、不保证首推 |
 
 ## 安装
 
