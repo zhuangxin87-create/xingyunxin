@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Moments & Group Campaigns to plan next week's Moments for a bakery"
   - "Write a line-by-line group-campaign send sheet for a new-product launch"
   - "Last week's Moments got little attention—review them and replan this week"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -144,6 +144,7 @@ author: "幸运鑫"
    - 有没有私聊跟进
 4. 按诊断表里「先改什么」给出下周最多 3 个改动，每条写清：改什么、怎么改、用什么指标验证、目标值。
 5. 提醒用户：诊断表的数值是经验参考，积累 4 周以上自己的数据后，以自己的历史平均为基准。
+6. 想验证某种发法是否真的有效时，读 `references/内容实验账本.md`：单变量实验（假设-变量-主指标/护栏指标-样本轮次-判定），样本不足不下结论，胜者结构进文案库、输家记已证伪。
 
 ---
 

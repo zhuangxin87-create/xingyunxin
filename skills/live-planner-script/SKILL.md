@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Live Planner & Script to plan a 3-hour Thursday-evening selling show"
   - "This is a new account that hasn't gone live—help me with positioning and profile packaging"
   - "Turn this product lineup into a timed show script and item-by-item talking points"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -78,7 +78,7 @@ python tools/live_script.py 货盘.csv 输出目录 --start 19:00 --hours 3 --th
 - 平台规则会更新，以开播时平台最新规则为准；涉及《直播电商监督管理办法》（2026 年 2 月 1 日起施行）的要求，交给合规审核 Skill 核对。
 
 ## 文件
-- `references/01–08`：方法和表格
+- `references/01–09`：方法和表格（含 v1.1.0 新增 `09_开播包装页与钩子货架.md`：开播前一页纸、标题与封面字分开、前 3 分钟留人检查单、五类钩子卡货架与轮换登记；来源见 `references/来源与吸收清单.md`）
 - `templates/货盘模板.csv`、`templates/账号定位表.md`、`templates/对标拆解表.csv`
 - `tools/live_script.py`：货盘 → 场次脚本 + 场控执行表（只用 Python 标准库）
 - `examples/`：虚构品牌「山野茶舍」的演示货盘和生成结果（演示数据）

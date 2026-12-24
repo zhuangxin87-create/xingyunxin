@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Private-Domain SOP to set up private-domain operations for a tea shop chain"
   - "Our team doesn't know what to do each day—make a daily SOP checklist"
   - "We've been running private-domain for six months with little result; diagnose where it breaks"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -88,6 +88,7 @@ author: "幸运鑫"
 1. 先要数据：好友数、近 30 天新增、社群数和活跃、近 30 天私域成交额和单数、复购人数、删好友 / 退群数。
 2. 按「引流 → 承接 → 激活 → 转化 → 复购 → 流失」逐环对照健康范围，找出**第一个掉链子的环节**。
 3. 给出最多 3 个改动，每个写清：改什么、怎么改、谁负责、看哪个指标、两周后的目标值。
+4. 涉及加粉渠道加投/停投或成交记功争议时，读 `references/11_渠道质量与触点归因.md`：按入池批次看 7/30 天留存与首购、渠道质量评分、获客/激活/成交三层归因与防自欺清单。
 
 ---
 

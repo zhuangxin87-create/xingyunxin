@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Customer RFM Tags to turn this order spreadsheet into customer segments"
   - "Help me design WeCom tags from scratch for a bakery"
   - "Our existing tags are messy—clean them up and tell me who to contact first this week"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -72,5 +72,6 @@ python tools/rfm_tags.py 订单.csv 输出目录 --mode rule --r 30,60,90,180 --
 - `references/03_行业标签字典.md`：10 个行业的标签模板与复购周期参考
 - `references/04_RFM分层与动作.md`：打分方法、八类分层、生命周期、每类的动作与话术
 - `references/05_标签使用场景.md`：12 个场景用哪些标签圈人
+- `references/06_分层迁移与标签健康审计.md`：月度分层迁移矩阵读法、流失预警信号、标签覆盖率/冲突/过期/无人使用审计与清理节奏（每月重算分层或整理标签时读）
 - `tools/rfm_tags.py`：订单表一键分层
 - `templates/标签字典模板.md`、`examples/`：演示订单与输出（虚构数据）

@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Live Weekly Review to recap this week's livestreams"
   - "Calculate our break-even ROI and tell me whether this week's ad spend was worth it"
   - "Here is the Compass session export—write the weekly report and next week's actions"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -50,5 +50,6 @@ python tools/live_review.py 场次数据.csv 周报.md --week 2026-11-23 --margi
 - `references/01_指标口径.md`：20 个指标的算法和容易混的地方
 - `references/02_漏斗诊断.md`：每一环偏低时先查什么、怎么改
 - `references/03_保本ROI与投放.md`：保本 ROI 公式、止损和放量规则
+- `references/04_实验账本与闭环判定.md`：单变量实验账本、基线对比、样本不足不下结论、胜者进打法库、周记分卡（v1.1.0 新增；来源见 `references/来源与吸收清单.md`）
 - `tools/live_review.py`：场次数据 → 周报（只用 Python 标准库）
 - `templates/场次数据模板.csv`、`examples/`（虚构数据）

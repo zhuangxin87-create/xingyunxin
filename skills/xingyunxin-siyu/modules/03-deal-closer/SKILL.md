@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Deal-Closing Coach on this chat—where is the deal stuck, and what should I say next?"
   - "The customer said it was too expensive and stopped replying after I quoted; help me write a follow-up"
   - "Build a private-chat closing script library for our product"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -67,6 +67,7 @@ author: "幸运鑫"
 ## 模式 C：聊天抽检评分
 
 读取 `references/07_聊天抽检评分表.md`，对每段聊天按 8 个维度打分，指出最需要改的 1 个问题，并给出改写示范。
+客单较高、需要出方案报价或复盘一次谈单时，读 `references/09_方案三档与谈单复盘.md`：谈单前客户简报卡、三档方案按范围/服务/风险分担拉开差异（不是三个折扣）、谈单复盘评分与下一步承诺锁定。
 
 ---
 

@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Live Compliance Check to review this opening script for a Douyin skincare show"
   - "Check this short-video voiceover for banned or high-risk wording"
   - "Make a pre-live script checklist our team can use before going on air"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -70,5 +70,6 @@ author: "幸运鑫"
 - `references/03_违禁词与说法库.md`：10 类问题、例句和替换说法
 - `references/04_品类红线.md`：12 个品类的禁区和必备提示
 - `references/05_开播自查清单.md`：团队开播前 10 条自查
+- `references/06_宣称证据台账.md`：每句功效/销量/资质宣称的证据分级、无证据改说法、留档过期复核与开播前抽查（v1.1.0 新增；来源见 `references/来源与吸收清单.md`）
 - `templates/审核报告模板.md`
 - `examples/示例_护肤品直播脚本审核.md`

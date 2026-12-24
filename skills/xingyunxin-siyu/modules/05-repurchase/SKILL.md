@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Repurchase Cadence to build next month's outreach calendar from this order sheet"
   - "Calculate our repurchase cycle and make a cadence table for bakery products"
   - "Second purchases are weak—help me design a second-order plan and a member-day mechanism"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -61,4 +61,5 @@ python tools/cadence.py 订单.csv 日历.csv --today 2026-12-01 --cycles 红茶
 - `references/03_二购攻略.md`：首单到第二单的 6 个打法
 - `references/04_复购机制库.md`：12 种复购机制的规则、成本、风险
 - `references/05_复购诊断表.md`：差 / 及格 / 好 的经验区间与先改什么
+- `references/06_流失预警与挽回分层.md`：按客户自身周期定义沉默并分级、按历史价值分层挽回、勿扰退订尊重、挽回成本上限与对照组判定
 - `tools/cadence.py`：订单表 → 未来 N 天触达日历（只用 Python 标准库）

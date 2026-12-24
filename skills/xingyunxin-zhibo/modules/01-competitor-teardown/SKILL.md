@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Competitor Livestream Teardown on this benchmark show transcript"
   - "Here is a transcription of a competitor replay—build a timeline and an improvement list"
   - "Show how they open, hold viewers, and reveal price, and flag anything we should not copy"
-version: "1.0.0"
+version: "1.1.0"
 author: "幸运鑫"
 ---
 
@@ -116,6 +116,8 @@ author: "幸运鑫"
 - 下场直播用什么指标验证：例如「开场 5 分钟停留时长」「憋单期间评论数」
 
 最后用 `templates/拆解报告模板.md` 汇总成一份报告。
+
+参考文件（v1.1.0 新增）：`references/离群场次与包装拆解.md`——用中位数倍数找对标离群场次/片段（防只看最高场），标题/封面/开场 3 分钟三件套记录表，只学结构不搬物件话术；来源见 `references/来源与吸收清单.md`。
 
 ---
 
