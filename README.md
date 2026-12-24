@@ -25,6 +25,7 @@
 | [xingyunxin-lvshi](skills/xingyunxin-lvshi/) | 幸运鑫律师 | 法考八科备考：441 考点、2472 道自编题、双卷 100 题/150 分组卷判分、错题回炉 |
 | [local-video-prompt](skills/local-video-prompt/) | 幸运鑫长视频提示词 | AI 视频分段提示词工作流 v1.1（质量门版）：六段式分镜拼 30 秒以上长片，选题→脚本→分镜→形态→生成→剪辑→交付七道质量门，不过门不下一步；含 617 条可复制模板/词组/玩法条目 |
 | [xingyunxin-wendang-shengao](skills/xingyunxin-wendang-shengao/) | 幸运鑫文档审稿 | 商家方案书/招商手册/投标文件/合同/年终汇报发前审稿：数字交叉核对与验算、极限词合规、缺项与逻辑断裂，分级问题清单＋一键替换表，附脚本生成带 Word 修订痕迹的 docx 逐条接受/拒绝 |
+| [xingyunxin-koubo-cujian](skills/xingyunxin-koubo-cujian/) | 幸运鑫口播粗剪 | 口播原片自动粗剪：本地转写出逐字稿删点清单（口误重复/语气词/长停顿/说错重说），人确认后 ffmpeg 剪辑拼接＋字幕烧录（竖版安全区），附删点报告；一条命令全流程，本地跑不上传 |
 
 ## 安装
 
