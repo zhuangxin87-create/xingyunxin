@@ -13,7 +13,7 @@ examples_en:
   - "Use Xingyunxin Live Planner & Script to plan a 3-hour Thursday-evening selling show"
   - "This is a new account that hasn't gone live—help me with positioning and profile packaging"
   - "Turn this product lineup into a timed show script and item-by-item talking points"
-version: "1.1.0"
+version: "1.1.2"
 author: "幸运鑫"
 ---
 
@@ -59,7 +59,7 @@ python tools/live_script.py 货盘.csv 输出目录 --start 19:00 --hours 3 --th
 - `场控执行表.csv`：每个时间段主播做什么、场控做什么
 
 不能跑脚本时，按 `references/04` 的时间轴规则手写。脚本里标 ⚠ 的必须开播前补齐。
-写完话术，交给「直播话术合规审核」Skill（live-compliance-check）过一遍。
+写完话术，按 `references/05_合规话术库.md` 的五项自查逐句过一遍。
 
 ### 5. 主播培训与考核 → `references/06_主播培训与考核.md`
 5 天带教计划 + 5 项考核表（平台规则、后台操作、表达、讲品专业度、镜头状态），及格才排班开播。
@@ -68,17 +68,26 @@ python tools/live_script.py 货盘.csv 输出目录 --start 19:00 --hours 3 --th
 按预算分三档（手机起步 / 标准单机位 / 多机位），附开播前 10 项检查。
 
 ### 7. 售后与复盘衔接 → `references/08_售后与复盘.md`
-售后登记表字段、响应时限、常见问题话术；下播后数据交给「直播周报与复盘」Skill（live-weekly-review）。
+售后登记表字段、响应时限、常见问题话术；下播后按 `references/08_售后与复盘.md` 的五数复盘表在本包内完成复盘。
 
 ## 红线
 - **不编造**：日常价、销量、库存、检测结果、用户评价都要真实可查；没有凭证的话术删掉。
 - **不做违规玩法**：不憋单、不虚假限时限量、不说「最后 X 件」除非真是、不用「全网最低」「第一」等绝对化用语、普通食品和化妆品不说医疗功效。
 - **不安排托和水军**：不刷单、不刷评论、不安排假买家互动。素材里出现这类岗位的，一律去掉。
 - **抽奖和福利**：规则、条件、开奖方式、发奖时间提前公示，结果留档。
-- 平台规则会更新，以开播时平台最新规则为准；涉及《直播电商监督管理办法》（2026 年 2 月 1 日起施行）的要求，交给合规审核 Skill 核对。
+- 平台规则会更新，以开播时平台最新规则为准；涉及《直播电商监督管理办法》（2026 年 2 月 1 日起施行）的要求，按 references/05 自查清单核对。
 
 ## 文件
 - `references/01–09`：方法和表格（含 v1.1.0 新增 `09_开播包装页与钩子货架.md`：开播前一页纸、标题与封面字分开、前 3 分钟留人检查单、五类钩子卡货架与轮换登记；来源见 `references/来源与吸收清单.md`）
 - `templates/货盘模板.csv`、`templates/账号定位表.md`、`templates/对标拆解表.csv`
 - `tools/live_script.py`：货盘 → 场次脚本 + 场控执行表（只用 Python 标准库）
 - `examples/`：虚构品牌「山野茶舍」的演示货盘和生成结果（演示数据）
+
+## 依赖声明
+- 系统依赖：无。纯文本方法与表格，任何支持 Agent Skills 的工具可直接使用。
+- 环境依赖：可选 Python 3.8+（仅运行 tools/live_script.py 生成脚本时需要，只用标准库，无需安装任何第三方包）。不能运行脚本时按 references/04 手写，功能不缺失。
+- 第三方服务：无。不调用任何外部 API、不联网、不收集数据。
+- 本包自包含：全部方法、模板、示例均在包内，不引用包外技能或文件。
+
+## 完整示例
+见 examples/：演示货盘.csv（输入）、演示输出/场次脚本.md 与场控执行表.csv（工具生成结果）、示例_账号定位表.md、示例_一周排期与复盘.md。示例品牌与数据均为虚构演示。

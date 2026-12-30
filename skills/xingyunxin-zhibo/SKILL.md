@@ -9,8 +9,11 @@ examples_zh:
   - "用幸运鑫直播，拆一下这个对标直播间的逐字稿"
   - "用幸运鑫直播，帮我排今晚整场直播脚本"
   - "用幸运鑫直播，看这周数据为什么掉了"
-  - "用幸运鑫直播，查这段话术会不会违规"
-version: "1.1.0"
+examples_en:
+  - "Use Xingyunxin Livestream to tear down this competitor livestream transcript"
+  - "Use Xingyunxin Livestream to plan tonight's full livestream script"
+  - "Use Xingyunxin Livestream to find why this week's numbers dropped"
+version: "1.2.0"
 author: "AI幸运鑫"
 ---
 
