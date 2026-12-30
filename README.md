@@ -4,6 +4,21 @@
 
 我是做了 20 年品牌和门店的人，现在用 AI 把这套活重做一遍。这里是我把自己的实操经验做成的 Skill：装上就能用，支持 Codex、Claude Code、WorkBuddy、DeepSeek Harness，以及其他支持 Agent Skills 的工具。同一份 SKILL.md 通用格式，一次打包、多处使用。
 
+## 先装这几个（最多人用得上）
+
+| Skill | 解决什么 | 装好说一句 |
+|---|---|---|
+| [幸运鑫文档审稿](skills/xingyunxin-wendang-shengao/) | 方案书发出去才发现数字对不上、极限词没删？ | 把Word发给AI，说：审这份方案书 |
+| [幸运鑫电脑体检](skills/xingyunxin-diannao-tijian/) | 电脑卡、C盘满，不敢乱删怕删坏？ | 对AI说：我电脑卡，帮我看看 |
+| [幸运鑫口播粗剪](skills/xingyunxin-koubo-cujian/) | 口播录10分钟，剪口误剪2小时？ | 把原片发给AI，说：帮我剪这条口播 |
+| [汇报写手](skills/year-end-report-deck/) | 一堆周报数据，不知道年终汇报怎么讲？ | 把周报发给AI，说：帮我做年终汇报PPT |
+| [成交话术教练](skills/siyu-deal-closer/) | 客户加了微信不回、说太贵、说再考虑？ | 把聊天记录发给AI，说：这单卡在哪 |
+| [朋友圈主编](skills/siyu-moments-community/) | 朋友圈不知道发什么，群活动没人接？ | 对AI说：帮我排这周朋友圈 |
+| [直播话术合规审核](skills/live-compliance-check/) | 一句话说错，直播间限流甚至封号？ | 把脚本发给AI，说：查哪句违规 |
+| [幸运鑫会计](skills/xingyunxin-kuaiji/) | 会计六科考点太多，不知道从哪刷？ | 对AI说：带我刷今天的分录题 |
+
+![文档审稿演示](skills/xingyunxin-wendang-shengao/assets/demo.gif)
+
 ## 技能列表
 
 | 技能 | 中文名 | 做什么 |
